@@ -1,0 +1,113 @@
+# 💰 Budget Tracker
+
+A personal finance tracker built with **Python** and **Django**. Record your income and expenses, organize them into categories and see your balance at a glance.
+
+> 🚧 **Work in progress.** I'm building this project step by step to learn Django. See the [roadmap](#roadmap) for what's done and what's next.
+
+## Features
+
+- Record income and expenses with amount, date, category and description
+- Organize transactions into categories
+- See total income, total expenses and the current balance on a summary page
+- View the details of each transaction
+- Manage all data through the built-in Django admin panel, with filters, search and date navigation
+
+## Tech stack
+
+- **Python 3.12**
+- **Django 5.2 LTS**
+- **SQLite** (development database)
+- **Pico.css** (lightweight styling for plain HTML)
+
+## Getting started
+
+### Prerequisites
+
+- Python 3.12 or newer
+- Git
+
+### Installation
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/goldipl/budget-tracker.git
+   cd budget-tracker
+   ```
+
+2. **Create and activate a virtual environment**
+
+   Windows (PowerShell):
+
+   ```powershell
+   py -3.12 -m venv .venv
+   .venv\Scripts\Activate.ps1
+   ```
+
+   macOS / Linux:
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. **Install dependencies**
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Create the database and an admin account**
+
+   ```bash
+   python manage.py migrate
+   python manage.py createsuperuser
+   ```
+
+5. **Run the development server**
+
+   ```bash
+   python manage.py runserver
+   ```
+
+6. **Open the app**
+
+   - Transaction list: http://127.0.0.1:8000/
+   - Admin panel: http://127.0.0.1:8000/admin/ (add your first categories and transactions here)
+
+## Running tests
+
+```bash
+python manage.py test
+```
+
+## Project structure
+
+```
+budget-tracker/
+├── config/                 # Project configuration (settings, root URLs)
+├── transactions/           # Transactions app
+│   ├── models.py           # Category and Transaction models
+│   ├── views.py            # List and detail views
+│   ├── urls.py             # App URL routes
+│   ├── admin.py            # Admin panel configuration
+│   ├── tests.py            # Tests
+│   ├── migrations/         # Database schema history
+│   └── templates/          # App templates
+├── templates/              # Shared templates (base layout)
+├── manage.py
+└── requirements.txt
+```
+
+## Roadmap
+
+- [x] **Stage 1: basics.** Models, migrations, admin panel, list and detail views, template inheritance, tests
+- [ ] **Stage 2: CRUD and forms.** Add, edit and delete transactions from the app with `ModelForm` and class-based views
+- [ ] **Stage 3: users.** Sign-up and login, so each user sees only their own data
+- [ ] **Stage 4: filtering and reports.** Filters by date and category, monthly summaries, pagination
+- [ ] **Stage 5: extras.** Charts, monthly budgets per category, CSV import and export
+- [ ] **Stage 6: API and deployment.** REST API with Django REST Framework, PostgreSQL, environment variables, Docker, deployment
+
+## Note
+
+This project is configured for local development only (`DEBUG = True`, development `SECRET_KEY`). Don't use it in production as it is. Production configuration is part of Stage 6.
