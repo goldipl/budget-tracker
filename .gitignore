@@ -1,0 +1,14 @@
+# Środowisko wirtualne
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Lokalna baza danych (każdy tworzy własną przez migrate)
+db.sqlite3
+
+# Pliki edytorów / systemu
+.vscode/
+.idea/
+Thumbs.db

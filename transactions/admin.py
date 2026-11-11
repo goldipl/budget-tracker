@@ -1,0 +1,20 @@
+from django.contrib import admin
+
+from .models import Category, Transaction
+
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    search_fields = ["name"]
+
+
+@admin.register(Transaction)
+class TransactionAdmin(admin.ModelAdmin):
+    # Kolumny widoczne na liście transakcji
+    list_display = ["title", "amount", "type", "category", "date"]
+    # Panel filtrów po prawej stronie
+    list_filter = ["type", "category", "date"]
+    # Pole wyszukiwania
+    search_fields = ["title", "description"]
+    # Nawigacja po datach nad listą
+    date_hierarchy = "date"

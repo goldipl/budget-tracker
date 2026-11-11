@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}{{ transaction.title }}{% endblock %}
+
+{% block content %}
+<article>
+    <header>
+        <h2>{{ transaction.title }}</h2>
+        {# get_type_display() - Django generuje to automatycznie dla pól z choices #}
+        <span class="{{ transaction.type }}">{{ transaction.get_type_display }}</span>
+    </header>
+
+    <p><strong>Kwota:</strong> <span class="{{ transaction.type }}">{{ transaction.signed_amount|floatformat:2 }} zł</span></p>
+    <p><strong>Data:</strong> {{ transaction.date|date:"j E Y" }}</p>
+    <p><strong>Kategoria:</strong> {{ transaction.category|default:"—" }}</p>
+    {% if transaction.description %}
+    <p><strong>Opis:</strong><br>{{ transaction.description|linebreaksbr }}</p>
+    {% endif %}
+
+    <footer>
+        <a href="{% url 'transactions:list' %}">← Wróć do listy</a>
+        ·
+        <a href="{% url 'admin:transactions_transaction_change' transaction.pk %}">Edytuj w adminie</a>
+    </footer>
+</article>
+{% endblock %}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Budżet{% endblock %} · Budget Tracker</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css">
+    <style>
+        .income { color: #2e7d32; }
+        .expense { color: #c62828; }
+        .amount { text-align: right; white-space: nowrap; }
+    </style>
+</head>
+<body>
+    <header class="container">
+        <nav>
+            <ul><li><strong><a href="{% url 'transactions:list' %}">💰 Budget Tracker</a></strong></li></ul>
+            <ul><li><a href="{% url 'admin:index' %}">Panel admina</a></li></ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        {# Szablony potomne podmieniają zawartość tego bloku #}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

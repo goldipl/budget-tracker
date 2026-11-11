@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Transakcje{% endblock %}
+
+{% block content %}
+<h1>Transakcje</h1>
+
+<div class="grid">
+    <article>Przychody<br><strong class="income">{{ income|floatformat:2 }} zł</strong></article>
+    <article>Wydatki<br><strong class="expense">{{ expenses|floatformat:2 }} zł</strong></article>
+    <article>Saldo<br><strong class="{% if balance < 0 %}expense{% else %}income{% endif %}">{{ balance|floatformat:2 }} zł</strong></article>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Data</th>
+            <th>Tytuł</th>
+            <th>Kategoria</th>
+            <th class="amount">Kwota</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in transactions %}
+        <tr>
+            <td>{{ t.date|date:"d.m.Y" }}</td>
+            <td><a href="{{ t.get_absolute_url }}">{{ t.title }}</a></td>
+            {# default: wyświetl "—", gdy kategoria jest pusta (None) #}
+            <td>{{ t.category|default:"—" }}</td>
+            <td class="amount {{ t.type }}">{{ t.signed_amount|floatformat:2 }} zł</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">Brak transakcji. Dodaj pierwszą w <a href="{% url 'admin:transactions_transaction_add' %}">panelu admina</a>.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
