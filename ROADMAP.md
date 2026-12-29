@@ -74,12 +74,12 @@ Plan nauki budowania aplikacji fullstack z Pythonem, etap po etapie. Każdy etap
 
 **Nauczysz się:** zaawansowanego ORM, agregacji, indeksów.
 
-## Etap 6: Funkcje dodatkowe
+## Etap 6 ✅ Funkcje dodatkowe
 
-- [ ] Miesięczne budżety na kategorię (nowy model) z paskiem wykorzystania
-- [ ] Wykresy w Chart.js, z danymi przekazanymi z Pythona przez `json_script`
-- [ ] Eksport transakcji do CSV
-- [ ] Import z CSV z walidacją każdego wiersza i listą błędów
+- [x] Miesięczne budżety na kategorię (nowy model) z paskiem wykorzystania
+- [x] Wykresy w Chart.js, z danymi przekazanymi z Pythona przez `json_script`
+- [x] Eksport transakcji do CSV
+- [x] Import z CSV z walidacją każdego wiersza i listą błędów
 - [ ] (opcjonalnie) HTMX: filtrowanie i usuwanie bez przeładowania strony
 
 **Nauczysz się:** obsługi przesyłanych plików, przetwarzania danych, przekazywania danych z Pythona do JavaScriptu.

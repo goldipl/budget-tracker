@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Import z CSV{% endblock %}
+
+{% block content %}
+<h1>Import z CSV</h1>
+
+{% if import_errors %}
+<article role="alert">
+    <p><strong>Nic nie zaimportowano.</strong> Popraw plik i wczytaj go ponownie. Liczba błędów: {{ import_errors|length }}.</p>
+    <ul class="errorlist">
+        {% for error in import_errors|slice:":50" %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+    {% if import_errors|length > 50 %}<p>Pokazano pierwsze 50 błędów.</p>{% endif %}
+</article>
+{% endif %}
+
+<p>Pierwszy wiersz pliku to nagłówek. Kolumny <code>kategoria</code> i <code>opis</code> są opcjonalne, a brakujące kategorie zostaną utworzone.</p>
+<pre><code>data;tytuł;kwota;typ;kategoria;opis
+2026-01-15;Zakupy;123,45;Wydatek;Jedzenie;
+2026-01-31;Wypłata;6000,00;Przychód;;styczeń</code></pre>
+<p>Ponowny import tego samego pliku doda transakcje drugi raz.</p>
+
+{% url 'transactions:list' as cancel_url %}
+{% include "includes/form.html" with submit_label="Importuj" %}
+{% endblock %}

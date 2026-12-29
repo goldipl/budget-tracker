@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Budżety{% endblock %}
+
+{% block content %}
+<h1>Budżety: {{ month|date:"F Y"|lower }}</h1>
+
+<p><a href="{% url 'transactions:budget_create' %}" role="button">Dodaj budżet</a></p>
+
+{% for budget in budgets %}
+<article>
+    <header><strong>{{ budget.category }}</strong></header>
+    <p>
+        Wydano {{ budget.spent|floatformat:2 }} zł z {{ budget.amount|floatformat:2 }} zł ({{ budget.percent }}%).
+        {% if budget.remaining < 0 %}
+        <strong class="expense">Budżet przekroczony.</strong>
+        {% else %}
+        Zostało {{ budget.remaining|floatformat:2 }} zł.
+        {% endif %}
+    </p>
+    {# Powyżej 100% przeglądarka pokazuje po prostu pełny pasek #}
+    <progress value="{{ budget.percent }}" max="100" aria-label="Wykorzystanie budżetu: {{ budget.category }}"{% if budget.remaining < 0 %} class="over"{% endif %}></progress>
+    <a href="{% url 'transactions:budget_update' budget.pk %}">Edytuj</a>
+    ·
+    <a href="{% url 'transactions:budget_delete' budget.pk %}">Usuń</a>
+</article>
+{% empty %}
+<p>Brak budżetów. Budżet to miesięczny limit wydatków w wybranej kategorii.</p>
+{% endfor %}
+{% endblock %}

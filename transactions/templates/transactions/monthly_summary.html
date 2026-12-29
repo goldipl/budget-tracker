@@ -1,9 +1,31 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Podsumowanie miesięczne{% endblock %}
 
 {% block content %}
 <h1>Podsumowanie miesięczne</h1>
+
+{% if months %}
+<style>
+    /* Para niebieski/pomarańczowy jest rozróżnialna także dla daltonistów */
+    .charts { --chart-income: #257de0; --chart-expense: #f47230; --chart-text: #666666; --chart-grid: #e5e5e5; }
+    .charts div { position: relative; height: 20rem; }
+    @media (prefers-color-scheme: dark) {
+        .charts { --chart-income: #338ced; --chart-expense: #e76624; --chart-text: #9c9c9c; --chart-grid: #2d3138; }
+    }
+</style>
+<section class="charts">
+    <h2>Ostatnie 12 miesięcy</h2>
+    <div><canvas id="monthly-chart" role="img" aria-label="Przychody i wydatki w kolejnych miesiącach, dane w tabeli poniżej"></canvas></div>
+    {% if categories %}
+    <h2>Wydatki według kategorii, cały okres</h2>
+    {% endif %}
+    <div{% if not categories %} hidden{% endif %}><canvas id="category-chart" role="img" aria-label="Suma wydatków w kategoriach, dane w tabeli na końcu strony"></canvas></div>
+</section>
+
+<h2>Miesiące</h2>
+{% endif %}
 
 <table>
     <thead>
@@ -30,4 +52,34 @@
         {% endfor %}
     </tbody>
 </table>
+
+{% if categories %}
+<h2>Kategorie</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Kategoria</th>
+            <th class="amount">Wydatki</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in categories %}
+        <tr>
+            <td>{{ row.name }}</td>
+            <td class="amount">{{ row.total|floatformat:2 }} zł</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if months %}
+{{ monthly_chart|json_script:"monthly-data" }}
+{{ categories|json_script:"category-data" }}
+{# integrity: przeglądarka odrzuci plik z CDN, jeśli ktoś go podmieni #}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js" integrity="sha384-QNblkbyxBIEDBeWMlGbRmPym07awAt0w3j/IL6gBfgQ85NJYarUUYonyyUpT8zPS" crossorigin="anonymous"></script>
+<script src="{% static 'transactions/charts.js' %}"></script>
+{% endif %}
 {% endblock %}

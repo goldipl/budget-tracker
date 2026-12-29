@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edycja budżetu{% else %}Nowy budżet{% endif %}{% endblock %}
+
+{% block content %}
+<h1>{% if object %}Edycja budżetu{% else %}Nowy budżet{% endif %}</h1>
+
+<p>Na liście są tylko kategorie, które nie mają jeszcze budżetu. <a href="{% url 'transactions:category_create' %}">Dodaj kategorię</a></p>
+
+{% url 'transactions:budget_list' as cancel_url %}
+{% include "includes/form.html" %}
+{% endblock %}

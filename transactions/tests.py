@@ -435,7 +435,7 @@ class SummaryTests(TestCase):
     def test_monthly_page_shows_only_own_data(self):
         self.client.force_login(self.user)
         response = self.client.get(reverse("transactions:monthly_summary"))
-        self.assertContains(response, "2026", count=2)
+        self.assertEqual(len(response.context["months"]), 3)
         self.assertNotContains(response, "999")
 
 

@@ -103,3 +103,26 @@ class Transaction(models.Model):
     def signed_amount(self):
         """Kwota ze znakiem: wydatki ujemne, przychody dodatnie."""
         return self.amount if self.type == self.Type.INCOME else -self.amount
+
+
+class Budget(models.Model):
+    """Miesięczny limit wydatków w kategorii, taki sam w każdym miesiącu."""
+
+    # Jeden budżet na kategorię. Właściciela nie powtarzamy, bo wynika z category.user.
+    category = models.OneToOneField(
+        Category, on_delete=models.CASCADE, related_name="budget", verbose_name="kategoria"
+    )
+    amount = models.DecimalField(
+        "miesięczny limit",
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+
+    class Meta:
+        ordering = ["category__name"]
+        verbose_name = "budżet"
+        verbose_name_plural = "budżety"
+
+    def __str__(self):
+        return f"{self.category}: {self.amount} zł"

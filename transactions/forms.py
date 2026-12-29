@@ -1,6 +1,7 @@
 from django import forms
+from django.db.models import Q
 
-from .models import Category, Transaction
+from .models import Budget, Category, Transaction
 
 
 class DateInput(forms.DateInput):
@@ -77,3 +78,32 @@ class CategoryForm(forms.ModelForm):
         if same_name.exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("Masz już kategorię o tej nazwie.")
         return name
+
+
+class BudgetForm(forms.ModelForm):
+    class Meta:
+        model = Budget
+        fields = ["category", "amount"]
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Własne kategorie bez budżetu, a przy edycji także ta obecnie wybrana
+        available = Q(budget=None)
+        if self.instance.pk:
+            available |= Q(budget=self.instance)
+        self.fields["category"].queryset = Category.objects.filter(available, user=user)
+
+
+class ImportForm(forms.Form):
+    MAX_SIZE = 1024 * 1024
+
+    file = forms.FileField(
+        label="Plik CSV", widget=forms.FileInput(attrs={"accept": ".csv,text/csv"})
+    )
+
+    def clean_file(self):
+        file = self.cleaned_data["file"]
+        # accept w HTML to tylko podpowiedź dla przeglądarki, serwer sprawdza sam
+        if file.size > self.MAX_SIZE:
+            raise forms.ValidationError("Plik jest za duży (limit: 1 MB).")
+        return file

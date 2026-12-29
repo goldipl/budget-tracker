@@ -13,6 +13,7 @@
         .message { padding: 0.75rem 1rem; border-left: 4px solid #2e7d32; }
         .logout, .logout button { margin: 0; }
         .logout button { padding: 0.35rem 0.75rem; }
+        progress.over { --pico-progress-color: #c62828; }
         button.delete { background-color: #c62828; border-color: #c62828; }
         .amount { text-align: right; white-space: nowrap; }
     </style>
@@ -25,6 +26,7 @@
                 {% if user.is_authenticated %}
                 <li><a href="{% url 'transactions:list' %}">Transakcje</a></li>
                 <li><a href="{% url 'transactions:monthly_summary' %}">Miesiące</a></li>
+                <li><a href="{% url 'transactions:budget_list' %}">Budżety</a></li>
                 <li><a href="{% url 'transactions:category_list' %}">Kategorie</a></li>
                 {# Samo ukrycie linku niczego nie chroni: dostępu pilnuje admin #}
                 {% if user.is_staff %}
@@ -53,5 +55,8 @@
         {# Szablony potomne podmieniają zawartość tego bloku #}
         {% block content %}{% endblock %}
     </main>
+
+    {# Skrypty stron, które ich potrzebują #}
+    {% block scripts %}{% endblock %}
 </body>
 </html>
