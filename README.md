@@ -11,6 +11,8 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
 - Add, edit and delete transactions and categories in the app, with server-side validation
 - Organize transactions into categories
 - See total income, total expenses and the current balance on a summary page
+- Filter transactions by date range, category and type, with pagination
+- Compare income, expenses and balance month by month
 - View the details of each transaction
 - Manage all data through the built-in Django admin panel, with filters, search and date navigation
 
@@ -100,6 +102,8 @@ pre-commit install
 
 With the development tools installed, every page shows the **Django Debug Toolbar**. Its SQL panel lists the queries the page made.
 
+To try the app with sample data, run `python manage.py seed_demo <username>`. It adds about 80 transactions from the last 6 months to an existing account.
+
 Emails, such as password reset links, are printed in the terminal running the server instead of being sent.
 
 GitHub Actions runs ruff and the tests on every pull request.
@@ -112,11 +116,13 @@ budget-tracker/
 ├── accounts/               # Custom user model, sign-up, login and password reset
 ├── transactions/           # Transactions app
 │   ├── models.py           # Category and Transaction models
-│   ├── forms.py            # Transaction and category forms
+│   ├── forms.py            # Transaction, category and filter forms
+│   ├── services.py         # Filtering and summary calculations
 │   ├── views.py            # List, detail, create, update and delete views
 │   ├── urls.py             # App URL routes
 │   ├── admin.py            # Admin panel configuration
 │   ├── tests.py            # Tests
+│   ├── management/         # seed_demo command
 │   ├── migrations/         # Database schema history
 │   └── templates/          # App templates
 ├── templates/              # Shared templates (base layout)
@@ -134,7 +140,7 @@ budget-tracker/
 - [x] **Stage 2: tooling.** ruff, pre-commit, pytest, coverage, GitHub Actions, Django Debug Toolbar
 - [x] **Stage 3: CRUD and forms.** Add, edit and delete transactions from the app with `ModelForm` and class-based views
 - [x] **Stage 4: users.** Sign-up and login, so each user sees only their own data
-- [ ] **Stage 5: filtering and reports.** Filters by date and category, monthly summaries, pagination
+- [x] **Stage 5: filtering and reports.** Filters by date and category, monthly summaries, pagination
 - [ ] **Stage 6: extras.** Charts, monthly budgets per category, CSV import and export
 - [ ] **Stage 7: REST API.** Django REST Framework with OpenAPI docs
 - [ ] **Stage 8: frontend SPA.** React, TypeScript and Vite
