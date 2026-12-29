@@ -13,6 +13,9 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
 - See total income, total expenses and the current balance on a summary page
 - Filter transactions by date range, category and type, with pagination
 - Compare income, expenses and balance month by month
+- Set monthly budgets per category and track how much is left
+- See charts of income, expenses and spending by category
+- Export transactions to CSV and import them back, with every row validated
 - View the details of each transaction
 - Manage all data through the built-in Django admin panel, with filters, search and date navigation
 
@@ -22,6 +25,7 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
 - **Django 5.2 LTS**
 - **SQLite** (development database)
 - **Pico.css** (lightweight styling for plain HTML)
+- **Chart.js** (charts)
 
 ## Getting started
 
@@ -117,11 +121,13 @@ budget-tracker/
 ├── transactions/           # Transactions app
 │   ├── models.py           # Category and Transaction models
 │   ├── forms.py            # Transaction, category and filter forms
-│   ├── services.py         # Filtering and summary calculations
+│   ├── services.py         # Filtering, summary and budget calculations
+│   ├── csv_io.py           # CSV export and import
 │   ├── views.py            # List, detail, create, update and delete views
 │   ├── urls.py             # App URL routes
 │   ├── admin.py            # Admin panel configuration
-│   ├── tests.py            # Tests
+│   ├── tests.py, test_*.py # Tests
+│   ├── static/             # JavaScript for the charts
 │   ├── management/         # seed_demo command
 │   ├── migrations/         # Database schema history
 │   └── templates/          # App templates
@@ -141,7 +147,7 @@ budget-tracker/
 - [x] **Stage 3: CRUD and forms.** Add, edit and delete transactions from the app with `ModelForm` and class-based views
 - [x] **Stage 4: users.** Sign-up and login, so each user sees only their own data
 - [x] **Stage 5: filtering and reports.** Filters by date and category, monthly summaries, pagination
-- [ ] **Stage 6: extras.** Charts, monthly budgets per category, CSV import and export
+- [x] **Stage 6: extras.** Charts, monthly budgets per category, CSV import and export
 - [ ] **Stage 7: REST API.** Django REST Framework with OpenAPI docs
 - [ ] **Stage 8: frontend SPA.** React, TypeScript and Vite
 - [ ] **Stage 9: production.** Environment variables, PostgreSQL, Docker, deployment
