@@ -44,6 +44,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Biblioteki
+    "rest_framework",
+    "drf_spectacular",
     # Nasze aplikacje
     "accounts",
     "transactions",
@@ -88,6 +91,27 @@ DATABASES = {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     }
+}
+
+
+# REST API
+REST_FRAMEWORK = {
+    # Domyślnie wszystko wymaga logowania. Bezpieczniej otwierać wyjątki niż pamiętać o zamykaniu.
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    # Ta sama sesja co na stronie. Zapisy wymagają więc tokenu CSRF.
+    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Testy wysyłają JSON, tak jak prawdziwi klienci
+    "TEST_REQUEST_DEFAULT_FORMAT": "json",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Budget Tracker API",
+    "VERSION": "1.0.0",
+    # Bez opisywania samego adresu /api/schema/
+    "SERVE_INCLUDE_SCHEMA": False,
 }
 
 
