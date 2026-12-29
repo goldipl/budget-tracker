@@ -13,6 +13,7 @@ urlpatterns = [
     path("<int:pk>/", views.TransactionDetailView.as_view(), name="detail"),
     path("<int:pk>/edit/", views.TransactionUpdateView.as_view(), name="update"),
     path("<int:pk>/delete/", views.TransactionDeleteView.as_view(), name="delete"),
+    path("monthly/", views.MonthlySummaryView.as_view(), name="monthly_summary"),
     path("categories/", views.CategoryListView.as_view(), name="category_list"),
     path("categories/add/", views.CategoryCreateView.as_view(), name="category_create"),
     path("categories/<int:pk>/edit/", views.CategoryUpdateView.as_view(), name="category_update"),

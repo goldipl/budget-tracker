@@ -1,8 +1,10 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
+from io import StringIO
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.management import CommandError, call_command
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.test import Client, TestCase, TransactionTestCase
@@ -10,6 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .models import Category, Transaction
+from .services import get_monthly_summary, get_totals
 
 User = get_user_model()
 
@@ -263,7 +266,7 @@ class DataIsolationTests(TestCase):
 
     def test_anonymous_user_is_sent_to_login(self):
         self.client.logout()
-        list_names = ["list", "create", "category_list", "category_create"]
+        list_names = ["list", "create", "monthly_summary", "category_list", "category_create"]
         urls = [reverse(f"transactions:{name}") for name in list_names]
         for url in [*urls, *self.object_urls()]:
             with self.subTest(url=url):
@@ -304,3 +307,146 @@ class AssignUserMigrationTests(TransactionTestCase):
     def test_legacy_account_is_created_when_there_are_no_users(self):
         self.assertEqual(self.owners(), ["legacy", "legacy"])
         self.assertFalse(User.objects.get().has_usable_password())
+
+
+class FilterAndPaginationTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("ala")
+        self.client.force_login(self.user)
+        self.food = Category.objects.create(user=self.user, name="Jedzenie")
+        self.url = reverse("transactions:list")
+        self.add("Styczeń", date(2026, 1, 31), category=self.food)
+        self.add("Luty", date(2026, 2, 1))
+        self.add("Premia", date(2026, 2, 28), type=Transaction.Type.INCOME)
+
+    def add(self, title, day, **fields):
+        return Transaction.objects.create(
+            user=self.user, title=title, amount=Decimal("10"), date=day, **fields
+        )
+
+    def test_filters(self):
+        cases = [
+            ({}, ["Premia", "Luty", "Styczeń"]),
+            # Daty graniczne należą do zakresu
+            ({"date_from": "2026-02-01"}, ["Premia", "Luty"]),
+            ({"date_to": "2026-02-01"}, ["Luty", "Styczeń"]),
+            ({"category": self.food.pk}, ["Styczeń"]),
+            ({"type": "income"}, ["Premia"]),
+            ({"date_from": "2026-02-01", "type": "expense"}, ["Luty"]),
+        ]
+        for params, expected in cases:
+            with self.subTest(params=params):
+                response = self.client.get(self.url, params)
+                self.assertEqual([t.title for t in response.context["transactions"]], expected)
+
+    def test_totals_follow_filters(self):
+        response = self.client.get(self.url, {"date_from": "2026-02-01"})
+        self.assertEqual(response.context["income"], Decimal("10"))
+        self.assertEqual(response.context["expenses"], Decimal("10"))
+
+    def test_invalid_filter_shows_error_and_is_ignored(self):
+        cases = {
+            "date_from": {"date_from": "wczoraj"},
+            "date_to": {"date_from": "2026-01-01", "date_to": "2025-01-01"},
+            "category": {"category": "9999"},
+            "type": {"type": "loan"},
+        }
+        for field, params in cases.items():
+            with self.subTest(field=field):
+                response = self.client.get(self.url, params)
+                self.assertEqual(list(response.context["filter_form"].errors), [field])
+                self.assertEqual(len(response.context["transactions"]), 3)
+
+    def test_foreign_category_is_not_offered_or_accepted(self):
+        foreign = Category.objects.create(user=User.objects.create_user("olek"), name="Hobby Olka")
+        response = self.client.get(self.url, {"category": foreign.pk})
+        self.assertNotContains(response, "Hobby Olka")
+        self.assertIn("category", response.context["filter_form"].errors)
+
+    def test_pagination_keeps_filters_and_totals(self):
+        for number in range(25):
+            self.add(f"Zakup {number}", date(2026, 3, 1))
+        params = {"date_from": "2026-03-01", "type": "expense"}
+        first = self.client.get(self.url, params)
+        self.assertContains(first, "Strona 1 z 2")
+        self.assertContains(first, "?date_from=2026-03-01&amp;type=expense&amp;page=2")
+
+        second = self.client.get(self.url, params | {"page": 2})
+        self.assertEqual(len(second.context["transactions"]), 5)
+        # Suma ze wszystkich stron, nie z bieżącej
+        self.assertEqual(second.context["expenses"], Decimal("250"))
+        # Każda transakcja jest dokładnie na jednej stronie
+        titles = {t.title for r in [first, second] for t in r.context["transactions"]}
+        self.assertEqual(len(titles), 25)
+
+    def test_query_count_does_not_grow_with_data(self):
+        for number in range(30):
+            self.add(f"Zakup {number}", date(2026, 3, 1), category=self.food)
+        # sesja, użytkownik, liczba rekordów do paginacji, sumy, kategorie w filtrze, lista
+        with self.assertNumQueries(6):
+            self.client.get(self.url)
+
+
+class SummaryTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("ala")
+        rows = [
+            (self.user, "100.10", "income", date(2026, 1, 1)),
+            (self.user, "30.20", "expense", date(2026, 1, 31)),
+            (self.user, "5.05", "expense", date(2026, 1, 31)),
+            (self.user, "40", "expense", date(2026, 3, 15)),
+            # Ten sam miesiąc w innym roku to osobny wiersz
+            (self.user, "7", "expense", date(2025, 1, 15)),
+            (User.objects.create_user("olek"), "999", "income", date(2026, 1, 1)),
+        ]
+        for user, amount, type_, day in rows:
+            Transaction.objects.create(
+                user=user, title="X", amount=Decimal(amount), type=type_, date=day
+            )
+
+    def test_totals_use_one_query(self):
+        with self.assertNumQueries(1):
+            totals = get_totals(self.user.transactions.all())
+        self.assertEqual(
+            totals,
+            {
+                "income": Decimal("100.10"),
+                "expenses": Decimal("82.25"),
+                "balance": Decimal("17.85"),
+            },
+        )
+
+    def test_totals_are_zero_without_transactions(self):
+        totals = get_totals(Transaction.objects.none())
+        self.assertEqual(totals, {"income": 0, "expenses": 0, "balance": 0})
+
+    def test_monthly_summary(self):
+        with self.assertNumQueries(1):
+            months = get_monthly_summary(self.user.transactions.all())
+        self.assertEqual(
+            [tuple(month.values()) for month in months],
+            [
+                (date(2026, 3, 1), Decimal("0"), Decimal("40"), Decimal("-40")),
+                (date(2026, 1, 1), Decimal("100.10"), Decimal("35.25"), Decimal("64.85")),
+                (date(2025, 1, 1), Decimal("0"), Decimal("7"), Decimal("-7")),
+            ],
+        )
+
+    def test_monthly_page_shows_only_own_data(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("transactions:monthly_summary"))
+        self.assertContains(response, "2026", count=2)
+        self.assertNotContains(response, "999")
+
+
+class SeedDemoTests(TestCase):
+    def test_adds_valid_transactions_for_given_user(self):
+        user = User.objects.create_user("ala")
+        call_command("seed_demo", "ala", stdout=StringIO())
+        self.assertEqual(user.transactions.count(), 81)
+        for transaction in user.transactions.all():
+            transaction.full_clean()  # bulk_create nie uruchamia walidacji
+
+    def test_unknown_user(self):
+        with self.assertRaises(CommandError):
+            call_command("seed_demo", "nikt")

@@ -24,6 +24,7 @@
             <ul>
                 {% if user.is_authenticated %}
                 <li><a href="{% url 'transactions:list' %}">Transakcje</a></li>
+                <li><a href="{% url 'transactions:monthly_summary' %}">Miesiące</a></li>
                 <li><a href="{% url 'transactions:category_list' %}">Kategorie</a></li>
                 {# Samo ukrycie linku niczego nie chroni: dostępu pilnuje admin #}
                 {% if user.is_staff %}

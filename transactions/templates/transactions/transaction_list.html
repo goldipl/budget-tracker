@@ -5,6 +5,18 @@
 {% block content %}
 <h1>Transakcje</h1>
 
+{# GET bez pola page: zmiana filtrów zawsze wraca na pierwszą stronę #}
+<form method="get">
+    <div class="grid">
+        {% for field in filter_form %}
+        <div>{{ field.as_field_group }}</div>
+        {% endfor %}
+    </div>
+    <button type="submit">Filtruj</button>
+    <p><a href="{% url 'transactions:list' %}">Wyczyść filtry</a></p>
+</form>
+
+{# Sumy obejmują wszystkie transakcje pasujące do filtrów, nie tylko bieżącą stronę #}
 <div class="grid">
     <article>Przychody<br><strong class="income">{{ income|floatformat:2 }} zł</strong></article>
     <article>Wydatki<br><strong class="expense">{{ expenses|floatformat:2 }} zł</strong></article>
@@ -33,9 +45,11 @@
         </tr>
         {% empty %}
         <tr>
-            <td colspan="4">Brak transakcji. <a href="{% url 'transactions:create' %}">Dodaj pierwszą</a>.</td>
+            <td colspan="4">{% if request.GET %}Brak transakcji pasujących do filtrów.{% else %}Brak transakcji. <a href="{% url 'transactions:create' %}">Dodaj pierwszą</a>.{% endif %}</td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
+
+{% include "includes/pagination.html" %}
 {% endblock %}

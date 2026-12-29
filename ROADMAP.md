@@ -63,14 +63,14 @@ Plan nauki budowania aplikacji fullstack z Pythonem, etap po etapie. Każdy etap
 
 **Nauczysz się:** sesji i ciasteczek, różnicy między uwierzytelnianiem a autoryzacją, czym jest luka IDOR (dostęp do cudzych danych po zmianie id w adresie).
 
-## Etap 5: Filtrowanie, raporty, paginacja
+## Etap 5 ✅ Filtrowanie, raporty, paginacja
 
-- [ ] Filtry w parametrach adresu: zakres dat, kategoria, typ. Najpierw ręcznie, potem możesz spróbować `django-filter`.
-- [ ] Paginacja, która nie gubi ustawionych filtrów
-- [ ] Podsumowanie miesięczne z `TruncMonth` + `values()` + `annotate()` (czyli GROUP BY)
-- [ ] Liczenie przychodów i wydatków jednym zapytaniem zamiast dwóch: `aggregate(income=Sum("amount", filter=Q(...)), ...)`
-- [ ] Przeniesienie liczenia podsumowań z widoku do osobnego modułu, np. `transactions/services.py` (przyda się w API)
-- [ ] Indeks na `(user, date)` w `Meta.indexes` i sprawdzenie liczby zapytań w debug toolbarze
+- [x] Filtry w parametrach adresu: zakres dat, kategoria, typ. Najpierw ręcznie, potem możesz spróbować `django-filter`.
+- [x] Paginacja, która nie gubi ustawionych filtrów
+- [x] Podsumowanie miesięczne z `TruncMonth` + `values()` + `annotate()` (czyli GROUP BY)
+- [x] Liczenie przychodów i wydatków jednym zapytaniem zamiast dwóch: `aggregate(income=Sum("amount", filter=Q(...)), ...)`
+- [x] Przeniesienie liczenia podsumowań z widoku do osobnego modułu, np. `transactions/services.py` (przyda się w API)
+- [x] Indeks na `(user, date)` w `Meta.indexes` i sprawdzenie liczby zapytań w debug toolbarze
 
 **Nauczysz się:** zaawansowanego ORM, agregacji, indeksów.
 

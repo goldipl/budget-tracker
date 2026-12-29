@@ -8,12 +8,13 @@ Najwięcej kodu oszczędza przy formularzach, bo sam obsługuje GET, POST i bł�
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
-from django.db.models import Count, Sum
+from django.db.models import Count
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .forms import CategoryForm, TransactionForm
+from .forms import CategoryForm, TransactionFilterForm, TransactionForm
 from .models import Category, Transaction
+from .services import filter_transactions, get_monthly_summary, get_totals
 
 
 class OwnerMixin(LoginRequiredMixin):
@@ -35,7 +36,7 @@ class OwnerFormMixin(OwnerMixin):
 
 
 class TransactionListView(OwnerMixin, ListView):
-    """Lista transakcji użytkownika + proste podsumowanie."""
+    """Lista transakcji użytkownika z filtrami, stronami i podsumowaniem."""
 
     # select_related pobiera kategorie w tym samym zapytaniu SQL (JOIN),
     # zamiast osobnego zapytania dla każdej transakcji (problem "N+1").
@@ -43,17 +44,31 @@ class TransactionListView(OwnerMixin, ListView):
     # Nazwa zmiennej w szablonie (domyślnie byłoby "transaction_list")
     context_object_name = "transactions"
 
+    paginate_by = 20
+
+    def get_queryset(self):
+        self.filter_form = TransactionFilterForm(self.request.GET, user=self.request.user)
+        # Po is_valid() w cleaned_data są tylko poprawne pola. Błędny filtr jest więc
+        # pomijany, a formularz pokazuje przy nim komunikat.
+        self.filter_form.is_valid()
+        return filter_transactions(super().get_queryset(), **self.filter_form.cleaned_data)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        income = self.get_total(Transaction.Type.INCOME)
-        expenses = self.get_total(Transaction.Type.EXPENSE)
-        context.update(income=income, expenses=expenses, balance=income - expenses)
+        # self.object_list to wszystkie pasujące transakcje, nie tylko bieżąca strona
+        context.update(get_totals(self.object_list), filter_form=self.filter_form)
         return context
 
-    def get_total(self, transaction_type):
-        # aggregate liczy sumę po stronie bazy danych; "or 0" gdy brak rekordów (None)
-        transactions = self.object_list.filter(type=transaction_type)
-        return transactions.aggregate(total=Sum("amount"))["total"] or 0
+
+class MonthlySummaryView(OwnerMixin, ListView):
+    """Przychody, wydatki i saldo w podziale na miesiące."""
+
+    model = Transaction
+    template_name = "transactions/monthly_summary.html"
+    context_object_name = "months"
+
+    def get_queryset(self):
+        return get_monthly_summary(super().get_queryset())
 
 
 class TransactionDetailView(OwnerMixin, DetailView):
