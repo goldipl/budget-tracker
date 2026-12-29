@@ -155,6 +155,7 @@ class SummaryApiTests(ApiTestCase):
                 "expenses": "45.50",
                 "balance": "4954.50",
                 "months": [{**february, "month": "2026-02-01"}, {**january, "month": "2026-01-01"}],
+                "categories": [{"name": "Jedzenie", "total": "45.50"}],
             },
         )
 

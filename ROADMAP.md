@@ -96,18 +96,18 @@ Plan nauki budowania aplikacji fullstack z Pythonem, etap po etapie. Każdy etap
 
 **Nauczysz się:** REST, kodów HTTP, serializacji, projektowania API.
 
-## Etap 8: Frontend SPA (React + TypeScript)
+## Etap 8 ✅ Frontend SPA (React + TypeScript)
 
-- [ ] Katalog `frontend/` z Vite
-- [ ] Proxy Vite do Django w trakcie developmentu, więc nie trzeba konfigurować CORS
-- [ ] Logowanie przez sesję i ciasteczko CSRF. Gdy frontend i backend są w tej samej domenie, to prostsze i bezpieczniejsze niż JWT trzymany w localStorage.
-- [ ] TanStack Query do pobierania danych, React Router do nawigacji
-- [ ] Formularze pokazujące błędy walidacji zwrócone przez API
-- [ ] Typy TypeScript generowane ze schematu OpenAPI (`openapi-typescript`)
-- [ ] Odtworzenie w React: listy z filtrami, formularzy, podsumowań i wykresów
-- [ ] Testy komponentów w Vitest
+- [x] Katalog `frontend/` z Vite
+- [x] Proxy Vite do Django w trakcie developmentu, więc nie trzeba konfigurować CORS
+- [x] Logowanie przez sesję i ciasteczko CSRF. Gdy frontend i backend są w tej samej domenie, to prostsze i bezpieczniejsze niż JWT trzymany w localStorage.
+- [x] TanStack Query do pobierania danych, React Router do nawigacji
+- [x] Formularze pokazujące błędy walidacji zwrócone przez API
+- [x] Typy TypeScript generowane ze schematu OpenAPI (`openapi-typescript`)
+- [x] Odtworzenie w React: listy z filtrami, formularzy, podsumowań i wykresów
+- [x] Testy komponentów w Vitest
 - [ ] (opcjonalnie) testy end-to-end w Playwright
-- [ ] Decyzja: wersja na szablonach Django zostaje obok SPA czy znika
+- [x] Decyzja: wersja na szablonach Django zostaje obok SPA czy znika. **Zostaje:** SPA działa pod `/app/`, a budżety, CSV, rejestracja i reset hasła są tylko w Django.
 
 **Nauczysz się:** różnicy między SPA a renderowaniem na serwerze, CORS i CSRF w praktyce, utrzymywania wspólnego kontraktu frontendu i backendu.
 

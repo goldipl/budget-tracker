@@ -25,6 +25,7 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
 - **Python 3.12**
 - **Django 5.2 LTS**
 - **Django REST Framework** and **drf-spectacular** (REST API and its documentation)
+- **React**, **TypeScript** and **Vite** (single-page app), with TanStack Query and React Router
 - **SQLite** (development database)
 - **Pico.css** (lightweight styling for plain HTML)
 - **Chart.js** (charts)
@@ -35,6 +36,7 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
 
 - Python 3.12 or newer
 - Git
+- Node.js 26 or newer (only for the React app)
 
 ### Installation
 
@@ -112,7 +114,7 @@ To try the app with sample data, run `python manage.py seed_demo <username>`. It
 
 Emails, such as password reset links, are printed in the terminal running the server instead of being sent.
 
-GitHub Actions runs ruff and the tests on every pull request.
+GitHub Actions runs ruff, the tests and the frontend checks on every pull request.
 
 ## REST API
 
@@ -129,6 +131,35 @@ Interactive documentation (Swagger UI): http://127.0.0.1:8000/api/docs/
 The transaction list and the summary accept the filters `date_from`, `date_to`, `category` and `type`.
 
 The API uses the same session as the website: log in at `/accounts/login/` first. Requests that change data also need the CSRF token in the `X-CSRFToken` header; Swagger UI adds it for you. Amounts are returned as strings to keep them exact.
+
+## React app
+
+The React app in `frontend/` covers transactions, categories and the summary, and talks to Django through the REST API. Budgets, CSV import/export, sign-up and password reset are available only on the Django pages.
+
+With the Django server running, open a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173/app/. Vite forwards every other address to Django, so the browser sees a single site and both versions share the same login.
+
+| Task | Command (in `frontend/`) |
+| --- | --- |
+| Run tests | `npm test` |
+| Check types | `npm run typecheck` |
+| Check code | `npm run lint` |
+| Build for production | `npm run build` |
+
+TypeScript types are generated from the OpenAPI schema. After changing the API, run this in the main directory and commit the result:
+
+```bash
+python manage.py spectacular --file frontend/openapi.yaml
+cd frontend
+npm run api:types
+```
 
 ## Project structure
 
@@ -150,6 +181,7 @@ budget-tracker/
 │   ├── management/         # seed_demo command
 │   ├── migrations/         # Database schema history
 │   └── templates/          # App templates
+├── frontend/               # React app
 ├── templates/              # Shared templates (base layout)
 ├── .github/workflows/ci.yml  # Checks run on GitHub
 ├── .pre-commit-config.yaml   # Checks run before each commit
@@ -168,7 +200,7 @@ budget-tracker/
 - [x] **Stage 5: filtering and reports.** Filters by date and category, monthly summaries, pagination
 - [x] **Stage 6: extras.** Charts, monthly budgets per category, CSV import and export
 - [x] **Stage 7: REST API.** Django REST Framework with OpenAPI docs
-- [ ] **Stage 8: frontend SPA.** React, TypeScript and Vite
+- [x] **Stage 8: frontend SPA.** React, TypeScript and Vite
 - [ ] **Stage 9: production.** Environment variables, PostgreSQL, Docker, deployment
 - [ ] **Stage 10 (optional): add-ons.** Background jobs, caching, multiple currencies, translations
 

@@ -1,0 +1,30 @@
+.income { color: #2e7d32; }
+.expense { color: #c62828; }
+.amount { text-align: right; white-space: nowrap; }
+.errorlist { color: #c62828; padding: 0; }
+.errorlist li { list-style: none; }
+.chart { position: relative; height: 20rem; margin-bottom: 2rem; }
+.row { display: flex; justify-content: space-between; }
+
+nav button.logout { margin: 0; padding: 0.35rem 0.75rem; }
+
+/* Przycisk wyglądający jak link: akcja (np. usuwanie) nie powinna być linkiem */
+button.link {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pico-primary);
+  text-decoration: underline;
+}
+
+/* Link wyglądający jak przycisk: prowadzi na inną stronę, więc zostaje linkiem */
+a.button {
+  display: inline-block;
+  padding: var(--pico-form-element-spacing-vertical) var(--pico-form-element-spacing-horizontal);
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-primary-background);
+  color: var(--pico-primary-inverse);
+  text-decoration: none;
+}

@@ -20,3 +20,8 @@ Thumbs.db
 .coverage
 htmlcov/
 openapi.yaml
+
+# Frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
