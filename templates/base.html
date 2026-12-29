@@ -11,6 +11,8 @@
         .errorlist { color: #c62828; padding: 0; }
         .errorlist li { list-style: none; }
         .message { padding: 0.75rem 1rem; border-left: 4px solid #2e7d32; }
+        .logout, .logout button { margin: 0; }
+        .logout button { padding: 0.35rem 0.75rem; }
         button.delete { background-color: #c62828; border-color: #c62828; }
         .amount { text-align: right; white-space: nowrap; }
     </style>
@@ -20,9 +22,23 @@
         <nav>
             <ul><li><strong><a href="{% url 'transactions:list' %}">💰 Budget Tracker</a></strong></li></ul>
             <ul>
+                {% if user.is_authenticated %}
                 <li><a href="{% url 'transactions:list' %}">Transakcje</a></li>
                 <li><a href="{% url 'transactions:category_list' %}">Kategorie</a></li>
+                {# Samo ukrycie linku niczego nie chroni: dostępu pilnuje admin #}
+                {% if user.is_staff %}
                 <li><a href="{% url 'admin:index' %}">Panel admina</a></li>
+                {% endif %}
+                <li>
+                    <form method="post" action="{% url 'logout' %}" class="logout">
+                        {% csrf_token %}
+                        <button type="submit" class="outline secondary">Wyloguj ({{ user.username }})</button>
+                    </form>
+                </li>
+                {% else %}
+                <li><a href="{% url 'login' %}">Zaloguj się</a></li>
+                <li><a href="{% url 'signup' %}">Załóż konto</a></li>
+                {% endif %}
             </ul>
         </nav>
     </header>

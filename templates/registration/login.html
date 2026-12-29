@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Logowanie{% endblock %}
+
+{% block content %}
+<h1>Logowanie</h1>
+
+{% include "includes/form.html" with submit_label="Zaloguj się" %}
+
+<p>
+    <a href="{% url 'password_reset' %}">Nie pamiętasz hasła?</a>
+    ·
+    <a href="{% url 'signup' %}">Załóż konto</a>
+</p>
+{% endblock %}

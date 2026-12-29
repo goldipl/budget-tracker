@@ -7,6 +7,7 @@ __pycache__/
 
 # Lokalna baza danych (każdy tworzy własną przez migrate)
 db.sqlite3
+*.bak
 
 # Pliki edytorów / systemu
 .vscode/

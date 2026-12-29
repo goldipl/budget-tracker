@@ -6,6 +6,7 @@ a my nadpisujemy tylko to, co jest inne: queryset, szablon, dodatkowy kontekst.
 Najwięcej kodu oszczędza przy formularzach, bo sam obsługuje GET, POST i błędy.
 """
 
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, Sum
 from django.urls import reverse_lazy
@@ -15,8 +16,26 @@ from .forms import CategoryForm, TransactionForm
 from .models import Category, Transaction
 
 
-class TransactionListView(ListView):
-    """Lista wszystkich transakcji + proste podsumowanie."""
+class OwnerMixin(LoginRequiredMixin):
+    """Wymaga logowania i ogranicza dane do rekordów zalogowanego użytkownika.
+
+    Cudzy rekord nie trafia do querysetu, więc podmiana id w adresie daje 404.
+    Bez tego filtra byłaby to luka IDOR. Mixin musi stać przed klasą widoku.
+    """
+
+    def get_queryset(self):
+        return super().get_queryset().filter(user=self.request.user)
+
+
+class OwnerFormMixin(OwnerMixin):
+    """Dodatkowo przekazuje zalogowanego użytkownika do formularza."""
+
+    def get_form_kwargs(self):
+        return super().get_form_kwargs() | {"user": self.request.user}
+
+
+class TransactionListView(OwnerMixin, ListView):
+    """Lista transakcji użytkownika + proste podsumowanie."""
 
     # select_related pobiera kategorie w tym samym zapytaniu SQL (JOIN),
     # zamiast osobnego zapytania dla każdej transakcji (problem "N+1").
@@ -37,7 +56,7 @@ class TransactionListView(ListView):
         return transactions.aggregate(total=Sum("amount"))["total"] or 0
 
 
-class TransactionDetailView(DetailView):
+class TransactionDetailView(OwnerMixin, DetailView):
     """Szczegóły jednej transakcji. Nieistniejące pk -> strona 404."""
 
     queryset = Transaction.objects.select_related("category")
@@ -48,7 +67,7 @@ class TransactionDetailView(DetailView):
 # SuccessMessageMixin dokłada komunikat, który pokaże się na następnej stronie.
 
 
-class TransactionCreateView(SuccessMessageMixin, CreateView):
+class TransactionCreateView(OwnerFormMixin, SuccessMessageMixin, CreateView):
     model = Transaction
     form_class = TransactionForm
     # reverse_lazy, bo ten kod wykonuje się przy imporcie, zanim Django wczyta adresy URL
@@ -57,14 +76,14 @@ class TransactionCreateView(SuccessMessageMixin, CreateView):
     success_message = "Dodano transakcję „%(title)s”."
 
 
-class TransactionUpdateView(SuccessMessageMixin, UpdateView):
+class TransactionUpdateView(OwnerFormMixin, SuccessMessageMixin, UpdateView):
     # Bez success_url widok przekierowuje na get_absolute_url() obiektu, czyli na szczegóły
     model = Transaction
     form_class = TransactionForm
     success_message = "Zapisano transakcję „%(title)s”."
 
 
-class TransactionDeleteView(SuccessMessageMixin, DeleteView):
+class TransactionDeleteView(OwnerMixin, SuccessMessageMixin, DeleteView):
     """GET pokazuje pytanie o potwierdzenie, dopiero POST usuwa rekord."""
 
     model = Transaction
@@ -75,27 +94,27 @@ class TransactionDeleteView(SuccessMessageMixin, DeleteView):
         return f"Usunięto transakcję „{self.object.title}”."
 
 
-class CategoryListView(ListView):
+class CategoryListView(OwnerMixin, ListView):
     # annotate dokłada do każdej kategorii liczbę transakcji, wszystko w jednym zapytaniu
     queryset = Category.objects.annotate(transaction_count=Count("transactions"))
     context_object_name = "categories"
 
 
-class CategoryCreateView(SuccessMessageMixin, CreateView):
+class CategoryCreateView(OwnerFormMixin, SuccessMessageMixin, CreateView):
     model = Category
     form_class = CategoryForm
     success_url = reverse_lazy("transactions:category_list")
     success_message = "Dodano kategorię „%(name)s”."
 
 
-class CategoryUpdateView(SuccessMessageMixin, UpdateView):
+class CategoryUpdateView(OwnerFormMixin, SuccessMessageMixin, UpdateView):
     model = Category
     form_class = CategoryForm
     success_url = reverse_lazy("transactions:category_list")
     success_message = "Zapisano kategorię „%(name)s”."
 
 
-class CategoryDeleteView(SuccessMessageMixin, DeleteView):
+class CategoryDeleteView(OwnerMixin, SuccessMessageMixin, DeleteView):
     model = Category
     success_url = reverse_lazy("transactions:category_list")
 

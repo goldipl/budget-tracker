@@ -6,6 +6,7 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
 
 ## Features
 
+- Sign up, log in and reset a forgotten password; each user sees only their own data
 - Record income and expenses with amount, date, category and description
 - Add, edit and delete transactions and categories in the app, with server-side validation
 - Organize transactions into categories
@@ -65,6 +66,8 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
    python manage.py createsuperuser
    ```
 
+   If you have a `db.sqlite3` created before Stage 4, rename or delete it first. The project now uses a custom user model, and an older database can't be migrated to it.
+
 5. **Run the development server**
 
    ```bash
@@ -74,6 +77,7 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
 6. **Open the app**
 
    - Transaction list: http://127.0.0.1:8000/
+   - Sign up: http://127.0.0.1:8000/accounts/signup/
    - Categories: http://127.0.0.1:8000/categories/
    - Admin panel: http://127.0.0.1:8000/admin/
 
@@ -96,6 +100,8 @@ pre-commit install
 
 With the development tools installed, every page shows the **Django Debug Toolbar**. Its SQL panel lists the queries the page made.
 
+Emails, such as password reset links, are printed in the terminal running the server instead of being sent.
+
 GitHub Actions runs ruff and the tests on every pull request.
 
 ## Project structure
@@ -103,6 +109,7 @@ GitHub Actions runs ruff and the tests on every pull request.
 ```
 budget-tracker/
 ├── config/                 # Project configuration (settings, root URLs)
+├── accounts/               # Custom user model, sign-up, login and password reset
 ├── transactions/           # Transactions app
 │   ├── models.py           # Category and Transaction models
 │   ├── forms.py            # Transaction and category forms
@@ -126,7 +133,7 @@ budget-tracker/
 - [x] **Stage 1: basics.** Models, migrations, admin panel, list and detail views, template inheritance, tests
 - [x] **Stage 2: tooling.** ruff, pre-commit, pytest, coverage, GitHub Actions, Django Debug Toolbar
 - [x] **Stage 3: CRUD and forms.** Add, edit and delete transactions from the app with `ModelForm` and class-based views
-- [ ] **Stage 4: users.** Sign-up and login, so each user sees only their own data
+- [x] **Stage 4: users.** Sign-up and login, so each user sees only their own data
 - [ ] **Stage 5: filtering and reports.** Filters by date and category, monthly summaries, pagination
 - [ ] **Stage 6: extras.** Charts, monthly budgets per category, CSV import and export
 - [ ] **Stage 7: REST API.** Django REST Framework with OpenAPI docs
