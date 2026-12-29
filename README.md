@@ -2,7 +2,7 @@
 
 A personal finance tracker built with **Python** and **Django**. Record your income and expenses, organize them into categories and see your balance at a glance.
 
-> 🚧 **Work in progress.** I'm building this project step by step to learn Django. See the [roadmap](#roadmap) for what's done and what's next.
+> I built this project step by step to learn Django. See the [roadmap](#roadmap) for the stages.
 
 ## Features
 
@@ -201,11 +201,9 @@ budget-tracker/
 - [x] **Stage 6: extras.** Charts, monthly budgets per category, CSV import and export
 - [x] **Stage 7: REST API.** Django REST Framework with OpenAPI docs
 - [x] **Stage 8: frontend SPA.** React, TypeScript and Vite
-- [ ] **Stage 9: production.** Environment variables, PostgreSQL, Docker, deployment
-- [ ] **Stage 10 (optional): add-ons.** Background jobs, caching, multiple currencies, translations
 
-Detailed plan (in Polish): [ROADMAP.md](ROADMAP.md).
+All stages are complete. Detailed plan (in Polish): [ROADMAP.md](ROADMAP.md).
 
 ## Note
 
-This project is configured for local development only (`DEBUG = True`, development `SECRET_KEY`). Don't use it in production as it is. Production configuration is part of Stage 9.
+This project is configured for local development only (`DEBUG = True`, development `SECRET_KEY`). Don't use it in production as it is.

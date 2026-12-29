@@ -2,14 +2,14 @@
 
 Plan nauki budowania aplikacji fullstack z Pythonem, etap po etapie. Każdy etap opiera się na poprzednim. Odhaczaj zadania (`- [x]`) w miarę postępów.
 
-## Docelowy stack
+## Stack
 
 | Warstwa  | Technologia                                                        |
 | -------- | ------------------------------------------------------------------ |
 | Backend  | Django 5.2 + Django REST Framework                                 |
 | Frontend | szablony Django (etapy 1–6), potem React + TypeScript + Vite (etap 8) |
-| Baza     | SQLite, później PostgreSQL                                         |
-| Infra    | Docker Compose, GitHub Actions, hosting (np. Render, Fly.io albo VPS) |
+| Baza     | SQLite                                                             |
+| CI       | GitHub Actions                                                     |
 
 **Dlaczego najpierw szablony, a React dopiero na końcu?** Dopóki formularze, walidacja, uprawnienia i raporty są w Django, uczysz się backendu bez dokładania do tego JavaScriptu. API i SPA dochodzą potem jako nowa warstwa nad kodem, który już znasz.
 
@@ -110,23 +110,3 @@ Plan nauki budowania aplikacji fullstack z Pythonem, etap po etapie. Każdy etap
 - [x] Decyzja: wersja na szablonach Django zostaje obok SPA czy znika. **Zostaje:** SPA działa pod `/app/`, a budżety, CSV, rejestracja i reset hasła są tylko w Django.
 
 **Nauczysz się:** różnicy między SPA a renderowaniem na serwerze, CORS i CSRF w praktyce, utrzymywania wspólnego kontraktu frontendu i backendu.
-
-## Etap 9: Produkcja
-
-- [ ] Ustawienia ze zmiennych środowiskowych (`django-environ`): `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `DATABASE_URL`, z plikiem `.env.example` w repo
-- [ ] PostgreSQL lokalnie przez Docker Compose (backend, baza i frontend)
-- [ ] Dockerfile z `gunicorn` i `whitenoise` (pliki statyczne)
-- [ ] Wieloetapowy build frontendu w Dockerze
-- [ ] `python manage.py check --deploy` bez ostrzeżeń
-- [ ] Logowanie zdarzeń, (opcjonalnie) Sentry
-- [ ] Deploy, np. na Render, Fly.io albo VPS
-- [ ] Automatyczne wdrożenie z GitHub Actions po merge do `main`
-
-**Nauczysz się:** zasad 12-factor, kontenerów, różnic między środowiskiem deweloperskim a produkcyjnym.
-
-## Etap 10 (opcjonalny): Rozszerzenia
-
-- [ ] Zadania w tle w Celery + Redis: cykliczne transakcje, miesięczny raport mailem
-- [ ] Cache
-- [ ] Kilka walut z kursami z API NBP
-- [ ] Tłumaczenia (i18n)
