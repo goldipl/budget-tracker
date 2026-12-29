@@ -73,7 +73,13 @@ class Transaction(models.Model):
     created_at = models.DateTimeField("utworzono", auto_now_add=True)
 
     class Meta:
-        ordering = ["-date", "-created_at"]  # najnowsze na górze
+        # Najnowsze na górze. pk rozstrzyga remisy, żeby przy paginacji
+        # żaden rekord nie powtórzył się ani nie zniknął między stronami.
+        ordering = ["-date", "-created_at", "-pk"]
+        indexes = [
+            # Kolejność pól ma znaczenie: najpierw równość (user), potem zakres (date)
+            models.Index(fields=["user", "date"], name="transaction_user_date_idx"),
+        ]
         verbose_name = "transakcja"
         verbose_name_plural = "transakcje"
 

@@ -3,6 +3,19 @@ from django import forms
 from .models import Category, Transaction
 
 
+class DateInput(forms.DateInput):
+    """Pole daty z kalendarzem przeglądarki.
+
+    <input type="date"> rozumie tylko format RRRR-MM-DD. Bez format=...
+    Django wpisałoby datę po polsku i przy edycji pole byłoby puste.
+    """
+
+    input_type = "date"
+
+    def __init__(self, attrs=None):
+        super().__init__(attrs, format="%Y-%m-%d")
+
+
 class TransactionForm(forms.ModelForm):
     """Pola, etykiety i walidację ModelForm bierze z modelu Transaction."""
 
@@ -11,9 +24,7 @@ class TransactionForm(forms.ModelForm):
         # Zawsze wymieniamy pola wprost. "__all__" wystawiłoby też pola dodane w przyszłości.
         fields = ["title", "amount", "type", "category", "date", "description"]
         widgets = {
-            # <input type="date"> rozumie tylko format RRRR-MM-DD. Bez format=...
-            # Django wpisałoby datę po polsku i przy edycji pole byłoby puste.
-            "date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "date": DateInput,
             "description": forms.Textarea(attrs={"rows": 3}),
         }
 
@@ -23,6 +34,30 @@ class TransactionForm(forms.ModelForm):
         self.instance.user = user
         # Ogranicza listę wyboru i zarazem walidację: cudze id kategorii zostanie odrzucone
         self.fields["category"].queryset = Category.objects.filter(user=user)
+
+
+class TransactionFilterForm(forms.Form):
+    """Filtry listy, wysyłane przez GET, więc widać je w adresie i można go zapisać."""
+
+    date_from = forms.DateField(label="Od", required=False, widget=DateInput)
+    date_to = forms.DateField(label="Do", required=False, widget=DateInput)
+    category = forms.ModelChoiceField(
+        label="Kategoria", queryset=None, required=False, empty_label="Wszystkie"
+    )
+    type = forms.ChoiceField(
+        label="Typ", choices=[("", "Wszystkie"), *Transaction.Type.choices], required=False
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["category"].queryset = Category.objects.filter(user=user)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        date_from, date_to = cleaned_data.get("date_from"), cleaned_data.get("date_to")
+        if date_from and date_to and date_from > date_to:
+            self.add_error("date_to", "Data końcowa jest wcześniejsza niż początkowa.")
+        return cleaned_data
 
 
 class CategoryForm(forms.ModelForm):

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Podsumowanie miesięczne{% endblock %}
+
+{% block content %}
+<h1>Podsumowanie miesięczne</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Miesiąc</th>
+            <th class="amount">Przychody</th>
+            <th class="amount">Wydatki</th>
+            <th class="amount">Saldo</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in months %}
+        <tr>
+            {# F to nazwa miesiąca w mianowniku ("marzec"), E w dopełniaczu ("marca") #}
+            <td>{{ row.month|date:"F Y" }}</td>
+            <td class="amount income">{{ row.income|floatformat:2 }} zł</td>
+            <td class="amount expense">{{ row.expenses|floatformat:2 }} zł</td>
+            <td class="amount {% if row.balance < 0 %}expense{% else %}income{% endif %}">{{ row.balance|floatformat:2 }} zł</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">Brak transakcji.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
