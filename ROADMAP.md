@@ -28,13 +28,13 @@ Plan nauki budowania aplikacji fullstack z Pythonem, etap po etapie. Każdy etap
 - [x] Widoki listy i szczegółów, dziedziczenie szablonów
 - [x] Testy modeli i widoków
 
-## Etap 2: Narzędzia i dobre nawyki
+## Etap 2 ✅ Narzędzia i dobre nawyki
 
-- [ ] `ruff` (sprawdzanie i formatowanie kodu) + `pre-commit`
-- [ ] `pytest` + `pytest-django` (obecne testy `TestCase` działają bez przepisywania) i `coverage`
-- [ ] GitHub Actions, które przy każdym PR uruchamia testy i ruff
-- [ ] Osobny `requirements-dev.txt` na narzędzia deweloperskie
-- [ ] `django-debug-toolbar`, który pokazuje, ile zapytań SQL robi każda strona
+- [x] `ruff` (sprawdzanie i formatowanie kodu) + `pre-commit`
+- [x] `pytest` + `pytest-django` (obecne testy `TestCase` działają bez przepisywania) i `coverage`
+- [x] GitHub Actions, które przy każdym PR uruchamia testy i ruff
+- [x] Osobny `requirements-dev.txt` na narzędzia deweloperskie
+- [x] `django-debug-toolbar`, który pokazuje, ile zapytań SQL robi każda strona
 
 **Nauczysz się:** CI, lintingu, czytania zapytań generowanych przez ORM.
 
