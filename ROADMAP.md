@@ -49,17 +49,17 @@ Plan nauki budowania aplikacji fullstack z Pythonem, etap po etapie. Każdy etap
 
 **Nauczysz się:** różnicy GET i POST, CSRF, walidacji po stronie serwera, widoków klasowych i mixinów.
 
-## Etap 4: Użytkownicy
+## Etap 4 ✅ Użytkownicy
 
-- [ ] **Najpierw własny model użytkownika:** aplikacja `accounts`, klasa `User(AbstractUser)`, ustawienie `AUTH_USER_MODEL`. Django zaleca go od początku projektu. Dopóki nic nie odwołuje się do użytkownika, zmiana jest tania: kasujesz lokalne `db.sqlite3` i migrujesz od nowa.
-- [ ] Logowanie, wylogowanie, rejestracja i reset hasła (maile wypisywane w konsoli przez `console.EmailBackend`)
-- [ ] Pole `user` w `Transaction` i `Category`
-- [ ] Migracja danych (`RunPython`) przypisująca istniejące rekordy do użytkownika
-- [ ] W `Category.name` zmiana `unique=True` na `UniqueConstraint(fields=["user", "name"])`, żeby dwie osoby mogły mieć kategorię „Jedzenie”
-- [ ] `LoginRequiredMixin` i filtrowanie danych po `request.user` w `get_queryset()`
-- [ ] W formularzu tylko kategorie zalogowanego użytkownika
-- [ ] Link „Panel admina” widoczny tylko dla `is_staff`
-- [ ] Testy bezpieczeństwa: użytkownik A dostaje 404 na transakcji użytkownika B (podgląd, edycja i usuwanie)
+- [x] **Najpierw własny model użytkownika:** aplikacja `accounts`, klasa `User(AbstractUser)`, ustawienie `AUTH_USER_MODEL`. Django zaleca go od początku projektu. Dopóki nic nie odwołuje się do użytkownika, zmiana jest tania: kasujesz lokalne `db.sqlite3` i migrujesz od nowa.
+- [x] Logowanie, wylogowanie, rejestracja i reset hasła (maile wypisywane w konsoli przez `console.EmailBackend`)
+- [x] Pole `user` w `Transaction` i `Category`
+- [x] Migracja danych (`RunPython`) przypisująca istniejące rekordy do użytkownika
+- [x] W `Category.name` zmiana `unique=True` na `UniqueConstraint(fields=["user", "name"])`, żeby dwie osoby mogły mieć kategorię „Jedzenie”
+- [x] `LoginRequiredMixin` i filtrowanie danych po `request.user` w `get_queryset()`
+- [x] W formularzu tylko kategorie zalogowanego użytkownika
+- [x] Link „Panel admina” widoczny tylko dla `is_staff`
+- [x] Testy bezpieczeństwa: użytkownik A dostaje 404 na transakcji użytkownika B (podgląd, edycja i usuwanie)
 
 **Nauczysz się:** sesji i ciasteczek, różnicy między uwierzytelnianiem a autoryzacją, czym jest luka IDOR (dostęp do cudzych danych po zmianie id w adresie).
 
