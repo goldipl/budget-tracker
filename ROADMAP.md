@@ -84,15 +84,15 @@ Plan nauki budowania aplikacji fullstack z Pythonem, etap po etapie. Każdy etap
 
 **Nauczysz się:** obsługi przesyłanych plików, przetwarzania danych, przekazywania danych z Pythona do JavaScriptu.
 
-## Etap 7: REST API (Django REST Framework)
+## Etap 7 ✅ REST API (Django REST Framework)
 
-- [ ] Serializery dla `Category` i `Transaction`
-- [ ] ViewSety i router
-- [ ] Endpoint `/api/summary/` korzystający z `services.py` z etapu 5
-- [ ] Uprawnienia: każdy widzi tylko swoje dane, a przy zapisie sprawdzasz, że kategoria należy do tego użytkownika
-- [ ] Filtrowanie i paginacja w API
-- [ ] Dokumentacja OpenAPI przez `drf-spectacular`, ze Swagger UI
-- [ ] Testy z `APIClient` na kody 200, 201, 400, 403 i 404
+- [x] Serializery dla `Category` i `Transaction`
+- [x] ViewSety i router
+- [x] Endpoint `/api/summary/` korzystający z `services.py` z etapu 5
+- [x] Uprawnienia: każdy widzi tylko swoje dane, a przy zapisie sprawdzasz, że kategoria należy do tego użytkownika
+- [x] Filtrowanie i paginacja w API
+- [x] Dokumentacja OpenAPI przez `drf-spectacular`, ze Swagger UI
+- [x] Testy z `APIClient` na kody 200, 201, 400, 403 i 404
 
 **Nauczysz się:** REST, kodów HTTP, serializacji, projektowania API.
 

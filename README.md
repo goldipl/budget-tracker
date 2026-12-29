@@ -16,6 +16,7 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
 - Set monthly budgets per category and track how much is left
 - See charts of income, expenses and spending by category
 - Export transactions to CSV and import them back, with every row validated
+- Use the same data through a REST API with OpenAPI documentation
 - View the details of each transaction
 - Manage all data through the built-in Django admin panel, with filters, search and date navigation
 
@@ -23,6 +24,7 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
 
 - **Python 3.12**
 - **Django 5.2 LTS**
+- **Django REST Framework** and **drf-spectacular** (REST API and its documentation)
 - **SQLite** (development database)
 - **Pico.css** (lightweight styling for plain HTML)
 - **Chart.js** (charts)
@@ -112,6 +114,22 @@ Emails, such as password reset links, are printed in the terminal running the se
 
 GitHub Actions runs ruff and the tests on every pull request.
 
+## REST API
+
+Interactive documentation (Swagger UI): http://127.0.0.1:8000/api/docs/
+
+| Endpoint | Methods | Description |
+| --- | --- | --- |
+| `/api/transactions/` | GET, POST | List (20 per page) and create |
+| `/api/transactions/<id>/` | GET, PUT, PATCH, DELETE | Single transaction |
+| `/api/categories/` | GET, POST | List and create |
+| `/api/categories/<id>/` | GET, PUT, PATCH, DELETE | Single category |
+| `/api/summary/` | GET | Totals, overall and per month |
+
+The transaction list and the summary accept the filters `date_from`, `date_to`, `category` and `type`.
+
+The API uses the same session as the website: log in at `/accounts/login/` first. Requests that change data also need the CSRF token in the `X-CSRFToken` header; Swagger UI adds it for you. Amounts are returned as strings to keep them exact.
+
 ## Project structure
 
 ```
@@ -122,6 +140,7 @@ budget-tracker/
 │   ├── models.py           # Category and Transaction models
 │   ├── forms.py            # Transaction, category and filter forms
 │   ├── services.py         # Filtering, summary and budget calculations
+│   ├── api/                # REST API: serializers, views, URLs
 │   ├── csv_io.py           # CSV export and import
 │   ├── views.py            # List, detail, create, update and delete views
 │   ├── urls.py             # App URL routes
@@ -148,7 +167,7 @@ budget-tracker/
 - [x] **Stage 4: users.** Sign-up and login, so each user sees only their own data
 - [x] **Stage 5: filtering and reports.** Filters by date and category, monthly summaries, pagination
 - [x] **Stage 6: extras.** Charts, monthly budgets per category, CSV import and export
-- [ ] **Stage 7: REST API.** Django REST Framework with OpenAPI docs
+- [x] **Stage 7: REST API.** Django REST Framework with OpenAPI docs
 - [ ] **Stage 8: frontend SPA.** React, TypeScript and Vite
 - [ ] **Stage 9: production.** Environment variables, PostgreSQL, Docker, deployment
 - [ ] **Stage 10 (optional): add-ons.** Background jobs, caching, multiple currencies, translations
