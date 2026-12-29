@@ -1,0 +1,31 @@
+# Wspólna konfiguracja narzędzi deweloperskich
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+# Migracje generuje Django, więc ich nie poprawiamy
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # styl kodu (pycodestyle)
+    "F",   # błędy, np. nieużywane importy i nieistniejące nazwy (pyflakes)
+    "I",   # kolejność importów (isort)
+    "UP",  # nowsza składnia Pythona (pyupgrade)
+    "B",   # typowe pułapki (bugbear)
+    "DJ",  # dobre praktyki Django
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+# Django nazywa plik "tests.py", a pytest domyślnie szuka tylko test_*.py
+python_files = ["tests.py", "test_*.py"]
+
+[tool.coverage.run]
+source = ["config", "transactions"]
+# Sprawdzaj też, czy testy przeszły przez obie gałęzie każdego if-a
+branch = true
+omit = ["*/migrations/*", "*/tests.py", "config/asgi.py", "config/wsgi.py"]
+
+[tool.coverage.report]
+show_missing = true

@@ -37,9 +37,7 @@ class Transaction(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(Decimal("0.01"))],
     )
-    type = models.CharField(
-        "typ", max_length=7, choices=Type.choices, default=Type.EXPENSE
-    )
+    type = models.CharField("typ", max_length=7, choices=Type.choices, default=Type.EXPENSE)
     # Relacja wiele-do-jednego: wiele transakcji -> jedna kategoria.
     # SET_NULL: usunięcie kategorii nie usuwa transakcji, tylko czyści pole.
     category = models.ForeignKey(
@@ -62,11 +60,11 @@ class Transaction(models.Model):
     def __str__(self):
         return f"{self.title} ({self.signed_amount} zł)"
 
+    def get_absolute_url(self):
+        # Kanoniczny adres obiektu - używany w szablonach i przez admina ("Pokaż na stronie")
+        return reverse("transactions:detail", args=[self.pk])
+
     @property
     def signed_amount(self):
         """Kwota ze znakiem: wydatki ujemne, przychody dodatnie."""
         return self.amount if self.type == self.Type.INCOME else -self.amount
-
-    def get_absolute_url(self):
-        # Kanoniczny adres obiektu - używany w szablonach i przez admina ("Pokaż na stronie")
-        return reverse("transactions:detail", args=[self.pk])

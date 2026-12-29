@@ -12,3 +12,9 @@ db.sqlite3
 .vscode/
 .idea/
 Thumbs.db
+
+# Narzędzia deweloperskie
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
