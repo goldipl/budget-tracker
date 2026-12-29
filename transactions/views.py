@@ -6,15 +6,33 @@ a my nadpisujemy tylko to, co jest inne: queryset, szablon, dodatkowy kontekst.
 Najwięcej kodu oszczędza przy formularzach, bo sam obsługuje GET, POST i błędy.
 """
 
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count
+from django.http import HttpResponse
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.utils import timezone
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    FormView,
+    ListView,
+    UpdateView,
+)
 
-from .forms import CategoryForm, TransactionFilterForm, TransactionForm
-from .models import Category, Transaction
-from .services import filter_transactions, get_monthly_summary, get_totals
+from .csv_io import import_transactions, write_transactions
+from .forms import BudgetForm, CategoryForm, ImportForm, TransactionFilterForm, TransactionForm
+from .models import Budget, Category, Transaction
+from .services import (
+    filter_transactions,
+    get_budget_usage,
+    get_expenses_by_category,
+    get_monthly_chart,
+    get_monthly_summary,
+    get_totals,
+)
 
 
 class OwnerMixin(LoginRequiredMixin):
@@ -24,8 +42,11 @@ class OwnerMixin(LoginRequiredMixin):
     Bez tego filtra byłaby to luka IDOR. Mixin musi stać przed klasą widoku.
     """
 
+    # Ścieżka do właściciela rekordu; widoki budżetów ją zmieniają
+    owner_field = "user"
+
     def get_queryset(self):
-        return super().get_queryset().filter(user=self.request.user)
+        return super().get_queryset().filter(**{self.owner_field: self.request.user})
 
 
 class OwnerFormMixin(OwnerMixin):
@@ -60,6 +81,34 @@ class TransactionListView(OwnerMixin, ListView):
         return context
 
 
+class TransactionExportView(TransactionListView):
+    """Plik CSV z transakcjami pasującymi do filtrów, ze wszystkich stron naraz."""
+
+    def get(self, request, *args, **kwargs):
+        filename = f"transakcje-{timezone.localdate().isoformat()}.csv"
+        response = HttpResponse(
+            content_type="text/csv; charset=utf-8",
+            # attachment: przeglądarka zapisuje plik zamiast go wyświetlać
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+        response.write("\ufeff")  # BOM, dzięki któremu Excel rozpozna UTF-8
+        write_transactions(response, self.get_queryset())
+        return response
+
+
+class TransactionImportView(LoginRequiredMixin, FormView):
+    form_class = ImportForm
+    template_name = "transactions/transaction_import.html"
+    success_url = reverse_lazy("transactions:list")
+
+    def form_valid(self, form):
+        count, errors = import_transactions(form.cleaned_data["file"].read(), self.request.user)
+        if errors:
+            return self.render_to_response(self.get_context_data(form=form, import_errors=errors))
+        messages.success(self.request, f"Zaimportowano transakcje: {count}.")
+        return super().form_valid(form)
+
+
 class MonthlySummaryView(OwnerMixin, ListView):
     """Przychody, wydatki i saldo w podziale na miesiące."""
 
@@ -69,6 +118,12 @@ class MonthlySummaryView(OwnerMixin, ListView):
 
     def get_queryset(self):
         return get_monthly_summary(super().get_queryset())
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["monthly_chart"] = get_monthly_chart(self.object_list)
+        context["categories"] = get_expenses_by_category(self.request.user.transactions.all())
+        return context
 
 
 class TransactionDetailView(OwnerMixin, DetailView):
@@ -135,3 +190,45 @@ class CategoryDeleteView(OwnerMixin, SuccessMessageMixin, DeleteView):
 
     def get_success_message(self, cleaned_data):
         return f"Usunięto kategorię „{self.object.name}”."
+
+
+class BudgetListView(OwnerMixin, ListView):
+    """Budżety z wykorzystaniem w bieżącym miesiącu."""
+
+    model = Budget
+    owner_field = "category__user"
+    context_object_name = "budgets"
+    # get_queryset zwraca listę, więc Django nie odgadnie nazwy szablonu
+    template_name = "transactions/budget_list.html"
+
+    def get_queryset(self):
+        self.month = timezone.localdate().replace(day=1)
+        return get_budget_usage(super().get_queryset(), self.month)
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(month=self.month, **kwargs)
+
+
+class BudgetCreateView(OwnerFormMixin, SuccessMessageMixin, CreateView):
+    model = Budget
+    owner_field = "category__user"
+    form_class = BudgetForm
+    success_url = reverse_lazy("transactions:budget_list")
+    success_message = "Dodano budżet kategorii „%(category)s”."
+
+
+class BudgetUpdateView(OwnerFormMixin, SuccessMessageMixin, UpdateView):
+    model = Budget
+    owner_field = "category__user"
+    form_class = BudgetForm
+    success_url = reverse_lazy("transactions:budget_list")
+    success_message = "Zapisano budżet kategorii „%(category)s”."
+
+
+class BudgetDeleteView(OwnerMixin, SuccessMessageMixin, DeleteView):
+    model = Budget
+    owner_field = "category__user"
+    success_url = reverse_lazy("transactions:budget_list")
+
+    def get_success_message(self, cleaned_data):
+        return f"Usunięto budżet kategorii „{self.object.category}”."

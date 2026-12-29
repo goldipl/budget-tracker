@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, Transaction
+from .models import Budget, Category, Transaction
 
 
 @admin.register(Category)
@@ -8,6 +8,12 @@ class CategoryAdmin(admin.ModelAdmin):
     list_display = ["name", "user"]
     list_filter = ["user"]
     search_fields = ["name"]
+
+
+@admin.register(Budget)
+class BudgetAdmin(admin.ModelAdmin):
+    list_display = ["category", "amount"]
+    list_filter = ["category__user"]
 
 
 @admin.register(Transaction)

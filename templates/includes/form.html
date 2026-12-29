@@ -1,6 +1,7 @@
 {# Wspólny formularz: wymaga zmiennej form, opcjonalnie cancel_url i submit_label #}
 {# Bez action formularz wysyła się na ten sam adres, z którego został otwarty #}
-<form method="post">
+{# Bez multipart przeglądarka wysłałaby samą nazwę pliku, bez zawartości #}
+<form method="post"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %}>
     {# Token chroni przed CSRF: obca strona nie wyśle formularza w imieniu użytkownika #}
     {% csrf_token %}
     {{ form.as_div }}

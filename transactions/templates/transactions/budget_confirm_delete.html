@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Usuwanie budżetu{% endblock %}
+
+{% block content %}
+<h1>Usuwanie budżetu</h1>
+
+<p>Czy na pewno usunąć budżet kategorii <strong>{{ budget.category }}</strong>? Kategoria i jej transakcje zostaną.</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="delete">Usuń</button>
+    <a href="{% url 'transactions:budget_list' %}">Anuluj</a>
+</form>
+{% endblock %}

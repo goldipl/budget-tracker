@@ -24,6 +24,12 @@
 </div>
 
 <p><a href="{% url 'transactions:create' %}" role="button">Dodaj transakcję</a></p>
+{# querystring przekazuje do eksportu bieżące filtry #}
+<p>
+    <a href="{% url 'transactions:export' %}{% querystring page=None %}">Eksportuj do CSV</a>
+    ·
+    <a href="{% url 'transactions:import' %}">Importuj z CSV</a>
+</p>
 
 <table>
     <thead>
