@@ -7,6 +7,7 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
 ## Features
 
 - Record income and expenses with amount, date, category and description
+- Add, edit and delete transactions and categories in the app, with server-side validation
 - Organize transactions into categories
 - See total income, total expenses and the current balance on a summary page
 - View the details of each transaction
@@ -73,7 +74,8 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
 6. **Open the app**
 
    - Transaction list: http://127.0.0.1:8000/
-   - Admin panel: http://127.0.0.1:8000/admin/ (add your first categories and transactions here)
+   - Categories: http://127.0.0.1:8000/categories/
+   - Admin panel: http://127.0.0.1:8000/admin/
 
 ## Development
 
@@ -103,7 +105,8 @@ budget-tracker/
 ├── config/                 # Project configuration (settings, root URLs)
 ├── transactions/           # Transactions app
 │   ├── models.py           # Category and Transaction models
-│   ├── views.py            # List and detail views
+│   ├── forms.py            # Transaction and category forms
+│   ├── views.py            # List, detail, create, update and delete views
 │   ├── urls.py             # App URL routes
 │   ├── admin.py            # Admin panel configuration
 │   ├── tests.py            # Tests
@@ -122,7 +125,7 @@ budget-tracker/
 
 - [x] **Stage 1: basics.** Models, migrations, admin panel, list and detail views, template inheritance, tests
 - [x] **Stage 2: tooling.** ruff, pre-commit, pytest, coverage, GitHub Actions, Django Debug Toolbar
-- [ ] **Stage 3: CRUD and forms.** Add, edit and delete transactions from the app with `ModelForm` and class-based views
+- [x] **Stage 3: CRUD and forms.** Add, edit and delete transactions from the app with `ModelForm` and class-based views
 - [ ] **Stage 4: users.** Sign-up and login, so each user sees only their own data
 - [ ] **Stage 5: filtering and reports.** Filters by date and category, monthly summaries, pagination
 - [ ] **Stage 6: extras.** Charts, monthly budgets per category, CSV import and export

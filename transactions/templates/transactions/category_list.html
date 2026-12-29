@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Kategorie{% endblock %}
+
+{% block content %}
+<h1>Kategorie</h1>
+
+<p><a href="{% url 'transactions:category_create' %}" role="button">Dodaj kategorię</a></p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nazwa</th>
+            <th>Liczba transakcji</th>
+            <th>Akcje</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for category in categories %}
+        <tr>
+            <td>{{ category.name }}</td>
+            <td>{{ category.transaction_count }}</td>
+            <td>
+                <a href="{% url 'transactions:category_update' category.pk %}">Edytuj</a>
+                ·
+                <a href="{% url 'transactions:category_delete' category.pk %}">Usuń</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">Brak kategorii.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

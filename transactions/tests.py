@@ -1,7 +1,9 @@
+from datetime import timedelta
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import Category, Transaction
 
@@ -38,3 +40,133 @@ class TransactionTests(TestCase):
     def test_detail_view_404_for_missing_transaction(self):
         response = self.client.get(reverse("transactions:detail", args=[9999]))
         self.assertEqual(response.status_code, 404)
+
+
+class TransactionFormTests(TestCase):
+    def setUp(self):
+        self.food = Category.objects.create(name="Jedzenie")
+        self.lunch = Transaction.objects.create(
+            title="Obiad", amount=Decimal("45.50"), category=self.food
+        )
+        self.list_url = reverse("transactions:list")
+        self.create_url = reverse("transactions:create")
+        self.update_url = reverse("transactions:update", args=[self.lunch.pk])
+        self.delete_url = reverse("transactions:delete", args=[self.lunch.pk])
+
+    def form_data(self, **changes):
+        """Poprawne dane formularza; test podmienia tylko to, co sprawdza."""
+        data = {
+            "title": "Bilet",
+            "amount": "4.40",
+            "type": Transaction.Type.EXPENSE,
+            "category": self.food.pk,
+            "date": timezone.localdate().isoformat(),
+            "description": "",
+        }
+        return data | changes
+
+    def test_create_redirects_and_saves(self):
+        response = self.client.post(self.create_url, self.form_data())
+        self.assertRedirects(response, self.list_url)
+        created = Transaction.objects.get(title="Bilet")
+        self.assertEqual(created.amount, Decimal("4.40"))
+        self.assertEqual(created.category, self.food)
+
+    def test_success_message_is_shown_once(self):
+        response = self.client.post(self.create_url, self.form_data(), follow=True)
+        self.assertContains(response, "Dodano transakcję „Bilet”.")
+        self.assertNotContains(self.client.get(self.list_url), "Dodano transakcję")
+
+    def test_invalid_data_returns_form_with_errors(self):
+        tomorrow = timezone.localdate() + timedelta(days=1)
+        cases = {
+            "title": "",
+            "amount": "0",
+            "type": "loan",
+            "category": 9999,
+            "date": tomorrow.isoformat(),
+        }
+        for field, value in cases.items():
+            with self.subTest(field=field):
+                response = self.client.post(self.create_url, self.form_data(**{field: value}))
+                # 200, a nie przekierowanie: ta sama strona z błędami
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(list(response.context["form"].errors), [field])
+        self.assertEqual(Transaction.objects.count(), 1)
+
+    def test_update_form_is_prefilled(self):
+        response = self.client.get(self.update_url)
+        self.assertContains(response, 'value="Obiad"')
+        # Data w formacie ISO, inaczej przeglądarka pokaże puste pole
+        self.assertContains(response, f'value="{self.lunch.date.isoformat()}"')
+
+    def test_update_redirects_to_detail_and_saves(self):
+        response = self.client.post(self.update_url, self.form_data(title="Kolacja"))
+        self.assertRedirects(response, self.lunch.get_absolute_url())
+        self.lunch.refresh_from_db()
+        self.assertEqual(self.lunch.title, "Kolacja")
+
+    def test_invalid_update_does_not_change_transaction(self):
+        response = self.client.post(self.update_url, self.form_data(amount="-5"))
+        self.assertEqual(response.status_code, 200)
+        self.lunch.refresh_from_db()
+        self.assertEqual(self.lunch.amount, Decimal("45.50"))
+
+    def test_delete_asks_for_confirmation_first(self):
+        response = self.client.get(self.delete_url)
+        self.assertContains(response, "Czy na pewno")
+        self.assertTrue(Transaction.objects.filter(pk=self.lunch.pk).exists())
+
+    def test_delete_removes_transaction(self):
+        response = self.client.post(self.delete_url, follow=True)
+        self.assertRedirects(response, self.list_url)
+        self.assertContains(response, "Usunięto transakcję „Obiad”.")
+        self.assertFalse(Transaction.objects.filter(pk=self.lunch.pk).exists())
+
+    def test_post_without_csrf_token_is_rejected(self):
+        # Klient testowy domyślnie pomija sprawdzanie CSRF, tu je włączamy
+        response = Client(enforce_csrf_checks=True).post(self.create_url, self.form_data())
+        self.assertEqual(response.status_code, 403)
+
+
+class CategoryViewTests(TestCase):
+    def setUp(self):
+        self.food = Category.objects.create(name="Jedzenie")
+        self.lunch = Transaction.objects.create(
+            title="Obiad", amount=Decimal("45.50"), category=self.food
+        )
+        self.list_url = reverse("transactions:category_list")
+        self.create_url = reverse("transactions:category_create")
+
+    def test_list_shows_transaction_count(self):
+        response = self.client.get(self.list_url)
+        self.assertContains(response, "Jedzenie")
+        self.assertEqual(response.context["categories"][0].transaction_count, 1)
+
+    def test_create(self):
+        response = self.client.post(self.create_url, {"name": "Transport"}, follow=True)
+        self.assertRedirects(response, self.list_url)
+        self.assertContains(response, "Dodano kategorię „Transport”.")
+        self.assertTrue(Category.objects.filter(name="Transport").exists())
+
+    def test_duplicate_name_is_rejected(self):
+        response = self.client.post(self.create_url, {"name": "Jedzenie"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("name", response.context["form"].errors)
+        self.assertEqual(Category.objects.count(), 1)
+
+    def test_update(self):
+        url = reverse("transactions:category_update", args=[self.food.pk])
+        response = self.client.post(url, {"name": "Zakupy"})
+        self.assertRedirects(response, self.list_url)
+        self.food.refresh_from_db()
+        self.assertEqual(self.food.name, "Zakupy")
+
+    def test_delete_keeps_transactions(self):
+        url = reverse("transactions:category_delete", args=[self.food.pk])
+        self.assertContains(self.client.get(url), "zostaną bez kategorii")
+        response = self.client.post(url, follow=True)
+        self.assertRedirects(response, self.list_url)
+        self.assertContains(response, "Usunięto kategorię „Jedzenie”.")
+        self.lunch.refresh_from_db()
+        self.assertIsNone(self.lunch.category)

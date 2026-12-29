@@ -38,14 +38,14 @@ Plan nauki budowania aplikacji fullstack z Pythonem, etap po etapie. Każdy etap
 
 **Nauczysz się:** CI, lintingu, czytania zapytań generowanych przez ORM.
 
-## Etap 3: CRUD i formularze
+## Etap 3 ✅ CRUD i formularze
 
-- [ ] `TransactionForm` (ModelForm) oraz widoki `CreateView`, `UpdateView` i `DeleteView`, z potwierdzeniem usunięcia
-- [ ] To samo dla kategorii
-- [ ] Przepisanie obecnych widoków na `ListView` i `DetailView` oraz porównanie z wersją funkcyjną
-- [ ] Komunikaty typu „Zapisano” (messages framework) i wzorzec Post/Redirect/Get
-- [ ] Własna walidacja w `clean()`, np. odrzucanie dat z przyszłości
-- [ ] Testy wysyłania formularza: dobre dane dają przekierowanie i nowy rekord, złe dane wracają z błędami
+- [x] `TransactionForm` (ModelForm) oraz widoki `CreateView`, `UpdateView` i `DeleteView`, z potwierdzeniem usunięcia
+- [x] To samo dla kategorii
+- [x] Przepisanie obecnych widoków na `ListView` i `DetailView` oraz porównanie z wersją funkcyjną
+- [x] Komunikaty typu „Zapisano” (messages framework) i wzorzec Post/Redirect/Get
+- [x] Własna walidacja w `clean()`, np. odrzucanie dat z przyszłości
+- [x] Testy wysyłania formularza: dobre dane dają przekierowanie i nowy rekord, złe dane wracają z błędami
 
 **Nauczysz się:** różnicy GET i POST, CSRF, walidacji po stronie serwera, widoków klasowych i mixinów.
 
