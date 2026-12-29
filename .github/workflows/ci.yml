@@ -35,5 +35,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       # Błąd, gdy ktoś zmienił model i zapomniał o migracji
       - run: python manage.py makemigrations --check --dry-run
+      # Błąd, gdy dokumentacja API jest niepełna albo niepoprawna
+      - run: python manage.py spectacular --validate --fail-on-warn --file openapi.yaml
       - run: coverage run -m pytest
       - run: coverage report

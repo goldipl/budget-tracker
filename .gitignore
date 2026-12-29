@@ -19,3 +19,4 @@ Thumbs.db
 .ruff_cache/
 .coverage
 htmlcov/
+openapi.yaml
