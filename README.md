@@ -75,11 +75,26 @@ A personal finance tracker built with **Python** and **Django**. Record your inc
    - Transaction list: http://127.0.0.1:8000/
    - Admin panel: http://127.0.0.1:8000/admin/ (add your first categories and transactions here)
 
-## Running tests
+## Development
+
+Install the development tools and turn on the pre-commit hooks (once per clone):
 
 ```bash
-python manage.py test
+pip install -r requirements-dev.txt
+pre-commit install
 ```
+
+| Task | Command |
+| --- | --- |
+| Run tests | `pytest` |
+| Run tests with coverage | `coverage run -m pytest`, then `coverage report` |
+| Check code and fix what can be fixed | `ruff check --fix .` |
+| Format code | `ruff format .` |
+| Run all hooks on all files | `pre-commit run --all-files` |
+
+With the development tools installed, every page shows the **Django Debug Toolbar**. Its SQL panel lists the queries the page made.
+
+GitHub Actions runs ruff and the tests on every pull request.
 
 ## Project structure
 
@@ -95,19 +110,29 @@ budget-tracker/
 │   ├── migrations/         # Database schema history
 │   └── templates/          # App templates
 ├── templates/              # Shared templates (base layout)
+├── .github/workflows/ci.yml  # Checks run on GitHub
+├── .pre-commit-config.yaml   # Checks run before each commit
+├── pyproject.toml          # ruff, pytest and coverage configuration
 ├── manage.py
-└── requirements.txt
+├── requirements.txt        # App dependencies
+└── requirements-dev.txt    # App dependencies + development tools
 ```
 
 ## Roadmap
 
 - [x] **Stage 1: basics.** Models, migrations, admin panel, list and detail views, template inheritance, tests
-- [ ] **Stage 2: CRUD and forms.** Add, edit and delete transactions from the app with `ModelForm` and class-based views
-- [ ] **Stage 3: users.** Sign-up and login, so each user sees only their own data
-- [ ] **Stage 4: filtering and reports.** Filters by date and category, monthly summaries, pagination
-- [ ] **Stage 5: extras.** Charts, monthly budgets per category, CSV import and export
-- [ ] **Stage 6: API and deployment.** REST API with Django REST Framework, PostgreSQL, environment variables, Docker, deployment
+- [x] **Stage 2: tooling.** ruff, pre-commit, pytest, coverage, GitHub Actions, Django Debug Toolbar
+- [ ] **Stage 3: CRUD and forms.** Add, edit and delete transactions from the app with `ModelForm` and class-based views
+- [ ] **Stage 4: users.** Sign-up and login, so each user sees only their own data
+- [ ] **Stage 5: filtering and reports.** Filters by date and category, monthly summaries, pagination
+- [ ] **Stage 6: extras.** Charts, monthly budgets per category, CSV import and export
+- [ ] **Stage 7: REST API.** Django REST Framework with OpenAPI docs
+- [ ] **Stage 8: frontend SPA.** React, TypeScript and Vite
+- [ ] **Stage 9: production.** Environment variables, PostgreSQL, Docker, deployment
+- [ ] **Stage 10 (optional): add-ons.** Background jobs, caching, multiple currencies, translations
+
+Detailed plan (in Polish): [ROADMAP.md](ROADMAP.md).
 
 ## Note
 
-This project is configured for local development only (`DEBUG = True`, development `SECRET_KEY`). Don't use it in production as it is. Production configuration is part of Stage 6.
+This project is configured for local development only (`DEBUG = True`, development `SECRET_KEY`). Don't use it in production as it is. Production configuration is part of Stage 9.
