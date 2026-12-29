@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
@@ -63,6 +64,13 @@ class Transaction(models.Model):
     def get_absolute_url(self):
         # Kanoniczny adres obiektu - używany w szablonach i przez admina ("Pokaż na stronie")
         return reverse("transactions:detail", args=[self.pk])
+
+    def clean(self):
+        # Reguła jest w modelu, więc działa i w naszych formularzach, i w adminie.
+        # Uwaga: samo save() ani objects.create() nie wywołują clean().
+        super().clean()
+        if self.date and self.date > timezone.localdate():
+            raise ValidationError({"date": "Data nie może być z przyszłości."})
 
     @property
     def signed_amount(self):

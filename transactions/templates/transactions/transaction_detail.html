@@ -20,7 +20,9 @@
     <footer>
         <a href="{% url 'transactions:list' %}">← Wróć do listy</a>
         ·
-        <a href="{% url 'admin:transactions_transaction_change' transaction.pk %}">Edytuj w adminie</a>
+        <a href="{% url 'transactions:update' transaction.pk %}">Edytuj</a>
+        ·
+        <a href="{% url 'transactions:delete' transaction.pk %}">Usuń</a>
     </footer>
 </article>
 {% endblock %}

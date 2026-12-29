@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{# Ten sam szablon obsługuje dodawanie (object jest puste) i edycję #}
+{% block title %}{% if object %}Edycja transakcji{% else %}Nowa transakcja{% endif %}{% endblock %}
+
+{% block content %}
+<h1>{% if object %}Edycja transakcji{% else %}Nowa transakcja{% endif %}</h1>
+
+{% if object %}
+{% url 'transactions:detail' object.pk as cancel_url %}
+{% else %}
+{% url 'transactions:list' as cancel_url %}
+{% endif %}
+{% include "includes/form.html" %}
+{% endblock %}

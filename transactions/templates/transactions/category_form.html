@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edycja kategorii{% else %}Nowa kategoria{% endif %}{% endblock %}
+
+{% block content %}
+<h1>{% if object %}Edycja kategorii{% else %}Nowa kategoria{% endif %}</h1>
+
+{% url 'transactions:category_list' as cancel_url %}
+{% include "includes/form.html" %}
+{% endblock %}
