@@ -7,7 +7,12 @@ from rest_framework.views import APIView
 
 from ..forms import TransactionFilterForm
 from ..models import Category, Transaction
-from ..services import filter_transactions, get_monthly_summary, get_totals
+from ..services import (
+    filter_transactions,
+    get_expenses_by_category,
+    get_monthly_summary,
+    get_totals,
+)
 from .serializers import CategorySerializer, SummarySerializer, TransactionSerializer
 
 # Opis filtrów dla dokumentacji; samo filtrowanie jest w filter_by_query_params()
@@ -74,5 +79,8 @@ class SummaryView(APIView):
     @extend_schema(parameters=FILTER_PARAMETERS, responses=SummarySerializer)
     def get(self, request):
         transactions = filter_by_query_params(request, request.user.transactions.all())
-        summary = get_totals(transactions) | {"months": get_monthly_summary(transactions)}
+        summary = get_totals(transactions) | {
+            "months": get_monthly_summary(transactions),
+            "categories": get_expenses_by_category(transactions),
+        }
         return Response(SummarySerializer(summary).data)

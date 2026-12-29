@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
+from rest_framework.test import APIClient
 
 User = get_user_model()
 PASSWORD = "tajne-haslo-1"
@@ -96,3 +97,36 @@ class PasswordResetTests(TestCase):
         response = self.client.post(reverse("password_reset"), {"email": "nikt@example.com"})
         self.assertRedirects(response, reverse("password_reset_done"))
         self.assertEqual(mail.outbox, [])
+
+
+class AuthApiTests(TestCase):
+    """Ten sam przebieg co w przeglądarce, z włączonym sprawdzaniem CSRF."""
+
+    def setUp(self):
+        User.objects.create_user("ala", password=PASSWORD)
+        self.client = APIClient(enforce_csrf_checks=True)
+
+    def post(self, name, data=None):
+        cookie = self.client.cookies.get("csrftoken")
+        headers = {"X-CSRFToken": cookie.value} if cookie else {}
+        return self.client.post(reverse(f"api:{name}"), data, headers=headers)
+
+    def test_login_and_logout(self):
+        me = reverse("api:me")
+        # Niezalogowany dostaje 403, ale razem z ciasteczkiem CSRF
+        self.assertEqual(self.client.get(me).status_code, 403)
+        response = self.post("login", {"username": "ala", "password": PASSWORD})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get(me).json(), {"username": "ala", "is_staff": False})
+        self.assertEqual(self.post("logout").status_code, 204)
+        self.assertEqual(self.client.get(me).status_code, 403)
+
+    def test_wrong_password_returns_400(self):
+        self.client.get(reverse("api:me"))
+        response = self.post("login", {"username": "ala", "password": "zle"})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(list(response.data), ["non_field_errors"])
+
+    def test_login_requires_csrf_token(self):
+        response = self.post("login", {"username": "ala", "password": PASSWORD})
+        self.assertEqual(response.status_code, 403)

@@ -36,7 +36,9 @@ class OwnCategoryField(serializers.PrimaryKeyRelatedField):
 class TransactionSerializer(serializers.ModelSerializer):
     category = OwnCategoryField(queryset=Category.objects.all(), required=False, allow_null=True)
     # Nazwa tylko do odczytu, żeby klient nie musiał osobno pobierać kategorii
-    category_name = serializers.CharField(source="category.name", read_only=True, default=None)
+    category_name = serializers.CharField(
+        source="category.name", read_only=True, allow_null=True, default=None
+    )
 
     class Meta:
         model = Transaction
@@ -83,5 +85,11 @@ class MonthSerializer(TotalsSerializer):
     month = serializers.DateField(help_text="Pierwszy dzień miesiąca")
 
 
+class CategoryTotalSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    total = serializers.DecimalField(max_digits=None, decimal_places=2)
+
+
 class SummarySerializer(TotalsSerializer):
     months = MonthSerializer(many=True)
+    categories = CategoryTotalSerializer(many=True, help_text="Wydatki, od największych")

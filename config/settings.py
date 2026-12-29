@@ -112,6 +112,8 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     # Bez opisywania samego adresu /api/schema/
     "SERVE_INCLUDE_SCHEMA": False,
+    # Osobne typy dla żądań i odpowiedzi, np. w żądaniu nie ma id
+    "COMPONENT_SPLIT_REQUEST": True,
 }
 
 
