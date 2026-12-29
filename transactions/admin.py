@@ -5,15 +5,17 @@ from .models import Category, Transaction
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
+    list_display = ["name", "user"]
+    list_filter = ["user"]
     search_fields = ["name"]
 
 
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
     # Kolumny widoczne na liście transakcji
-    list_display = ["title", "amount", "type", "category", "date"]
+    list_display = ["title", "amount", "type", "category", "date", "user"]
     # Panel filtrów po prawej stronie
-    list_filter = ["type", "category", "date"]
+    list_filter = ["user", "type", "category", "date"]
     # Pole wyszukiwania
     search_fields = ["title", "description"]
     # Nawigacja po datach nad listą

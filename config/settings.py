@@ -19,6 +19,10 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+# Czy kod działa w ramach testów (manage.py test albo pytest)
+TESTING = "test" in sys.argv or "PYTEST_VERSION" in os.environ
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
@@ -41,6 +45,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # Nasze aplikacje
+    "accounts",
     "transactions",
 ]
 
@@ -86,6 +91,23 @@ DATABASES = {
 }
 
 
+# Konta użytkowników
+AUTH_USER_MODEL = "accounts.User"
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "transactions:list"
+LOGOUT_REDIRECT_URL = "login"
+
+# Maile (np. reset hasła) wypisujemy w konsoli zamiast wysyłać
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+
+if TESTING:
+    # Domyślny hasher jest celowo wolny, żeby utrudnić łamanie haseł. W testach tworzymy
+    # wielu użytkowników, więc używamy szybkiego. Poza testami MD5 jest niedopuszczalne!
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -125,7 +147,6 @@ STATIC_URL = "static/"
 # Django Debug Toolbar: panel z boku strony, m.in. z listą zapytań SQL.
 # Włączamy go tylko w trybie DEBUG, poza testami i gdy pakiet jest zainstalowany
 # (jest w requirements-dev.txt, więc samo requirements.txt też musi wystarczyć).
-TESTING = "test" in sys.argv or "PYTEST_VERSION" in os.environ
 ENABLE_DEBUG_TOOLBAR = DEBUG and not TESTING and find_spec("debug_toolbar") is not None
 
 if ENABLE_DEBUG_TOOLBAR:

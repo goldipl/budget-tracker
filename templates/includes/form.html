@@ -1,9 +1,9 @@
-{# Wspólny formularz: wymaga zmiennych form i cancel_url #}
+{# Wspólny formularz: wymaga zmiennej form, opcjonalnie cancel_url i submit_label #}
 {# Bez action formularz wysyła się na ten sam adres, z którego został otwarty #}
 <form method="post">
     {# Token chroni przed CSRF: obca strona nie wyśle formularza w imieniu użytkownika #}
     {% csrf_token %}
     {{ form.as_div }}
-    <button type="submit">Zapisz</button>
-    <a href="{{ cancel_url }}">Anuluj</a>
+    <button type="submit">{{ submit_label|default:"Zapisz" }}</button>
+    {% if cancel_url %}<a href="{{ cancel_url }}">Anuluj</a>{% endif %}
 </form>

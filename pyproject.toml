@@ -22,7 +22,7 @@ DJANGO_SETTINGS_MODULE = "config.settings"
 python_files = ["tests.py", "test_*.py"]
 
 [tool.coverage.run]
-source = ["config", "transactions"]
+source = ["accounts", "config", "transactions"]
 # Sprawdzaj też, czy testy przeszły przez obie gałęzie każdego if-a
 branch = true
 omit = ["*/migrations/*", "*/tests.py", "config/asgi.py", "config/wsgi.py"]

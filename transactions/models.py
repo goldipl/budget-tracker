@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -10,12 +11,24 @@ from django.utils import timezone
 class Category(models.Model):
     """Kategoria transakcji, np. 'Jedzenie', 'Transport', 'Wypłata'."""
 
-    name = models.CharField("nazwa", max_length=50, unique=True)
+    # Do modelu użytkownika odwołujemy się przez ustawienie, a nie przez import klasy User.
+    # CASCADE: usunięcie konta usuwa też jego kategorie.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="categories",
+        verbose_name="użytkownik",
+    )
+    name = models.CharField("nazwa", max_length=50)
 
     class Meta:
         ordering = ["name"]
         verbose_name = "kategoria"
         verbose_name_plural = "kategorie"
+        constraints = [
+            # Nazwa jest unikalna w ramach użytkownika: dwie osoby mogą mieć "Jedzenie"
+            models.UniqueConstraint(fields=["user", "name"], name="unique_category_per_user"),
+        ]
 
     def __str__(self):
         # Tak obiekt będzie wyświetlany w adminie, w formularzach i w szablonach
@@ -30,6 +43,12 @@ class Transaction(models.Model):
         INCOME = "income", "Przychód"
         EXPENSE = "expense", "Wydatek"
 
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="transactions",
+        verbose_name="użytkownik",
+    )
     title = models.CharField("tytuł", max_length=100)
     # Do pieniędzy ZAWSZE DecimalField, nigdy FloatField (float: 0.1 + 0.2 != 0.3)
     amount = models.DecimalField(
@@ -71,6 +90,8 @@ class Transaction(models.Model):
         super().clean()
         if self.date and self.date > timezone.localdate():
             raise ValidationError({"date": "Data nie może być z przyszłości."})
+        if self.category and self.user_id and self.category.user_id != self.user_id:
+            raise ValidationError({"category": "Ta kategoria należy do innego użytkownika."})
 
     @property
     def signed_amount(self):
